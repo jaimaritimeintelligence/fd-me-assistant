@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Front Duke ME Assistant</title>
+<meta name="theme-color" content="#0b2540">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#14212e;--mute:#5b6b7a;--line:#d9e0e6;--navy:#0b2540;--acc:#0a6ebd;--ok:#1b7f3b;--warn:#a86400;--bad:#b3261e;--hl:#fff1a8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:10px 14px calc(8px) 14px;position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.2px}
+header .sub{font-size:12px;opacity:.8}
+nav{display:flex;gap:2px;overflow-x:auto;background:#0f3157;position:sticky;top:52px;z-index:5}
+nav button{flex:1 0 auto;background:none;border:0;color:#cfe0f1;padding:10px 12px;font-size:14px;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-bottom-color:#7cc4ff;font-weight:600}
+main{padding:12px;max-width:980px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=search],input[type=text],textarea,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+button.b{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;font-weight:600}
+button.g{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.small{font-size:12px;color:var(--mute)}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;border:1px solid var(--line);margin:2px 4px 2px 0;background:#f7f9fb}
+.t-ok{color:var(--ok);border-color:#9bd3ad;background:#eef8f1}.t-warn{color:var(--warn);border-color:#f0c98a;background:#fff7ea}.t-bad{color:var(--bad);border-color:#f0a9a4;background:#fdeeed}
+.res h3{margin:0 0 4px;font-size:15px}
+.ref{font-weight:600;color:var(--navy)}
+.lines{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0;max-height:260px;overflow:auto}
+mark{background:var(--hl);padding:0 1px}
+.ans{border-left:4px solid var(--acc)}
+.notfound{border-left:4px solid var(--bad)}
+#viewer{position:fixed;inset:0;background:rgba(10,20,30,.96);z-index:20;display:none;flex-direction:column}
+#viewer .bar{background:#0b2540;display:flex;gap:6px;padding:8px;align-items:center;color:#fff;flex-wrap:wrap}
+#viewer .bar .ttl{flex:1;font-size:13px;min-width:160px}
+#viewer .pane{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#222}
+#viewer img{display:block;margin:0 auto;background:#fff;transform-origin:top left}
+#viewer pre{color:#e6eef5;white-space:pre-wrap;padding:12px;font-size:13px;margin:0}
+.job{cursor:pointer}
+.st{font-size:11px;font-weight:700;padding:2px 8px;border-radius:12px;color:#fff}
+.st-Pending{background:#6b7785}.st-InProgress{background:#0a6ebd}.st-Done{background:#1b7f3b}.st-Deferred{background:#a86400}.st-NotApplicable{background:#999}
+table.tv{border-collapse:collapse;width:100%;font-size:13px}
+table.tv td,table.tv th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+table.tv th{background:#eef2f6;position:sticky;top:0}
+.hidden{display:none!important}
+.prog{height:6px;background:#e3e9ef;border-radius:4px;overflow:hidden}.prog>i{display:block;height:100%;background:var(--acc);width:0}
+.dset h4{margin:12px 0 4px;font-size:14px;color:var(--navy);border-top:1px solid var(--line);padding-top:8px}
+.dpg{margin:0 0 12px}.dpg img{width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:#fff;min-height:120px}
+.dpg .cap{font-size:12px;color:var(--mute);margin:3px 0}
+.drop{border:2px dashed #9fb3c6;border-radius:10px;padding:18px;text-align:center;background:#fbfdff}
+</style>
+</head>
+<body>
+<header><h1>Front Duke ME Assistant</h1><div class="sub">W7X82-T II · WECS-9520 · answers only from your ship's documents</div></header>
+<nav id="tabs">
+  <button data-t="ask" class="on">Ask</button>
+  <button data-t="jobs">Dry dock jobs</button>
+  <button data-t="tables">Torques &amp; clearances</button>
+  <button data-t="alarms">Alarms</button>
+  <button data-t="lib">Library</button>
+  <button data-t="setup">Data pack</button>
+</nav>
+<main>
+
+<section id="t-ask">
+  <div class="card">
+    <input id="q" type="search" placeholder="Ask anything about the main engine… e.g. spares to overhaul an ICU" autocomplete="off">
+    <div class="row" style="margin-top:8px">
+      <button class="b" id="go">Search all documents</button>
+      <button class="g" id="askc" title="Copies your question + the exact passages for the Claude app">Ask Claude (online)</button>
+      <label class="small"><input type="checkbox" id="onlyFD"> Front Duke manuals only</label>
+    </div>
+    <div class="small" style="margin-top:6px">Offline: shows the exact lines from the pages, ranked by relevance, each checked 3 times. Online: “Ask Claude” sends only these passages with strict no-guess rules.</div>
+  </div>
+  <div id="out"></div>
+</section>
+
+<section id="t-jobs" class="hidden">
+  <div class="card"><div class="row"><input id="jq" type="search" placeholder="Filter jobs (e.g. 600.24, VCU, turbocharger)"><select id="jf" style="max-width:170px"><option value="">All status</option><option>Pending</option><option>InProgress</option><option>Done</option><option>Deferred</option><option>NotApplicable</option></select></div>
+  <div class="small" id="jsum" style="margin-top:6px"></div>
+  <div class="row" style="margin-top:6px"><button class="g" id="jexp">Export status (CSV)</button></div></div>
+  <div id="jobs"></div>
+</section>
+
+<section id="t-tables" class="hidden">
+  <div class="card"><input id="tq" type="search" placeholder="Filter (e.g. fuel pump, ICU, Nm, cylinder cover, main bearing)">
+  <div class="small" style="margin-top:6px">Each value is copied from the page shown in its row. Tap a row to open that page and read the value yourself. “Check” notes show where two documents give different values.</div></div>
+  <div class="card" style="padding:0;overflow:auto;max-height:70vh"><table class="tv" id="tv"></table></div>
+</section>
+
+<section id="t-alarms" class="hidden">
+  <div class="card"><input id="aq" type="search" placeholder="Alarm text or failure ID (e.g. Injection qty piston fail, servo oil pressure low, 'ID 1234')">
+  <div class="row" style="margin-top:8px"><button class="b" id="ago">Look up</button></div>
+  <div class="small" style="margin-top:6px">Searches the WECS-9520 failure tables (Operation 4002-x), abnormal-operation chapters (05xx) and the service letters.</div></div>
+  <div id="aout"></div>
+</section>
+
+<section id="t-lib" class="hidden"><div id="lib"></div></section>
+
+<section id="t-setup" class="hidden">
+  <div class="card">
+    <h3 style="margin-top:0">Load data packs</h3>
+    <div class="drop" id="drop">Choose the <b>FD-ME-*.zip</b> pack files (you can select several at once).<br><br><input type="file" id="file" accept=".zip" multiple></div>
+    <div class="prog" style="margin-top:10px"><i id="pbar"></i></div>
+    <div class="small" id="pmsg" style="margin-top:6px">No pack loaded yet.</div>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Loaded documents</h3><div id="docs" class="small">—</div>
+  <div class="row" style="margin-top:8px"><button class="g" id="persist">Keep data permanently on this device</button><button class="g" id="wipe">Delete all loaded data</button></div>
+  <div class="small" id="pst" style="margin-top:6px"></div></div>
+  <div class="card small">Install: in Chrome (Android/Windows) use menu → <b>Install app</b>; on iPhone Safari use Share → <b>Add to Home Screen</b>. After the packs are loaded the app works with no internet.<br><span id="swst"></span></div>
+</section>
+</main>
+
+<div id="viewer">
+  <div class="bar">
+    <button class="g" id="vx">✕</button>
+    <div class="ttl" id="vt"></div>
+    <button class="g" id="vprev">◀</button><button class="g" id="vnext">▶</button>
+    <button class="g" id="vzo">－</button><button class="g" id="vzi">＋</button>
+    <button class="g" id="vtx">Text</button>
+  </div>
+  <div class="pane" id="vp"><img id="vimg" alt=""><pre id="vtext" class="hidden"></pre></div>
+</div>
+
+<script src="jszip.min.js"></script>
+<script>
+"use strict";
+/* ---------------- storage (IndexedDB) ---------------- */
+const DBN="fdme", DBV=1;
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,DBV);r.onupgradeneeded=()=>{const d=r.result;
+  ["docs","pages","imgs","kv"].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s)});};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+let DB; const tx=(s,m)=>DB.transaction(s,m).objectStore(s);
+const get=(s,k)=>new Promise(r=>{const q=tx(s,"readonly").get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)});
+const put=(s,k,v)=>new Promise((r,j)=>{const t=DB.transaction(s,"readwrite");t.objectStore(s).put(v,k);t.oncomplete=()=>r();t.onerror=()=>j(t.error)});
+const allKeys=s=>new Promise(r=>{const q=tx(s,"readonly").getAllKeys();q.onsuccess=()=>r(q.result)});
+const getAll=s=>new Promise(r=>{const q=tx(s,"readonly").getAll();q.onsuccess=()=>r(q.result)});
+
+/* ---------------- domain vocabulary (W-X82 / RT-flex) ---------------- */
+const SYN={
+ "icu":["injection control unit","5564"],"injection control unit":["icu"],
+ "vcu":["valve control unit","exhaust valve control unit","5612"],"exhaust valve control unit":["vcu","5612"],
+ "fcm":["fcm-20","flex control module"],"fcm-20":["fcm"],"wecs":["wecs-9520"],
+ "sop":["servo oil pump","5591"],"servo oil pump":["sop","5591"],
+ "cas":["crank angle sensor","9223"],"crank angle sensor":["cas","9223","shaft encoder"],
+ "pcv":["pressure control valve","fuel pressure control valve","5562"],
+ "fqs":["fuel quality setting"],"vit":["variable injection timing"],"vec":["variable exhaust valve closing"],"veo":["variable exhaust valve opening"],
+ "torque":["tightening","tighten","nm","tightening torque"],"tightening":["torque","nm","tighten"],"nm":["torque","tightening"],
+ "spares":["spare","parts","kit","code"],"spare":["spares","parts","kit"],"kit":["repair kit","spare"],
+ "overhaul":["dismantling","assembling","repair","maintenance"],
+ "securing":["fastening","fixing","screw","nut","bolt"],"nuts":["nut","screw","bolt"],"nut":["nuts","screw"],
+ "rail":["fuel rail","servo oil rail","rail unit"],"fuel rail":["5562"],"servo oil rail":["5610"],"servo rail":["5610","servo oil rail"],"pressure control valve":["5562-1"],
+ "clearance":["clearances","0330"],"clearances":["clearance","0330"],
+ "liner":["cylinder liner","2124"],"piston":["3403"],"exhaust valve":["2751"],"injector":["injection valve","2722","nozzle"],"injection valve":["injector","2722"],
+ "fuel pump":["5556"],"supply unit":["5581","5591"],"starting valve":["2728"],"main bearing":["1132"],"tie rod":["1903"],
+ "crosshead":["3326"],"connecting rod":["3303"],"bottom end":["3303-2","bottom end bearing"],"top end":["3303-3","top end bearing"],
+ "turbocharger":["t/c","6500","a200-l"],"t/c":["turbocharger"],"air cooler":["scavenge air cooler","6606"],"aux blower":["auxiliary blower","6545"],
+ "deflection":["crank deflection","3103"],"thrust bearing":["1203","1224"],"axial damper":["3140"],"vibration damper":["3130","torsional"],
+ "accumulator":["7218","nitrogen","pre-charge"],"cylinder lubrication":["7218","pulse","clu4"],"quill":["2138","lubricating quill"],
+ "omd":["oil mist detector","graviner"],"oil mist detector":["omd","graviner"],"top bracing":["hydraulic top bracing","lateral"],
+ "lubricator":["cylinder lubricator","clu4","pulse lubrication"],"bwm":["bearing wear monitoring","bwcm"],"bearing wear":["bwcm","bwm"],"avm":["axial vibration monitor"],
+ "back flushing filter":["automatic filter","bollfilter","6.46.1"],"backflushing":["automatic filter","bollfilter"],"tacho":["tachometer","speed measurement"],"indicator":["epm-xp","engine indicator"],
+ "fail":["failure"],"failure":["fail"],"alarm":["failure","fail"]
+};
+const STOP=new Set("a an the of to for in on at by is are was be what which how do does with and or from this that it as me my i we our can should when where why tell show give about need required use used".split(" "));
+const FRONTDUKE=new Set(["MM","OM","CB","BMS","DD","FD","FA"]);
+const DOCPRI={MM:1.25,OM:1.2,CB:1.15,DD:1.1,BMS:1.0,SL1:1.0,SL2:.8,SL3:.8,SLF:1.05,TRG:.9,CEC:.9,FD:1.0,FA:1.05};
+
+function norm(s){return (s||"").toLowerCase().replace(/[−–—]/g,"-").replace(/[’']/g,"").replace(/\b(cx|vf|xx)\s+(\d{5})\b/g,"$1$2")}
+/* Front Duke has 7 cylinders: true when a title names a cylinder range that excludes 7 */
+function notFor7(t){t=(t||"").toLowerCase().replace(/(\d)[\s-]*(?:cylinders?|zylinder)\s*(to|bis)\s*(\d)/g,"$1 $2 $3"); let m=t.match(/(\d)\s*(?:to|bis|-)\s*(\d)[\s-]*(?:cyl|zyl)/); if(m) return !(+m[1]<=7&&7<=+m[2]);
+  m=t.match(/((?:\d\s*,\s*)*\d)[\s-]*(?:cyl|zyl)/); if(m) return !m[1].split(",").map(x=>+x.trim()).includes(7); return false;}
+function toks(s){return norm(s).match(/[a-z0-9][a-z0-9./\-]*[a-z0-9]|[a-z0-9]/g)||[]}
+
+/* ---------------- index ---------------- */
+let PAGES=[], DOCS={}, IDX=null, AVG=1, DF=new Map();
+async function loadAll(){
+  DOCS={}; (await getAll("docs")).forEach(d=>DOCS[d.id]=d);
+  PAGES=[]; const keys=await allKeys("pages");
+  for(const k of keys){const arr=await get("pages",k); arr.forEach(p=>{p.doc=k; PAGES.push(p)});}
+  buildIndex(); renderDocs(); renderLib(); renderJobs(); renderTables();
+}
+function buildIndex(){
+  IDX=new Map(); DF=new Map(); let tot=0;
+  PAGES.forEach((p,i)=>{
+    const body=(p.text||"")+"\n"+(p.ocr||"");
+    p._n=norm(body); p._ref=norm(p.ref||""); p._title=norm(p.title||"");
+    const tf=new Map(); const ts=toks(body+" "+(p.ref||"")+" "+(p.title||""));
+    // add bare section numbers (e.g. 5564 from 5564-1/a1)
+    (p.codes||[]).forEach(c=>ts.push(c.toLowerCase()));
+    ts.forEach(t=>{tf.set(t,(tf.get(t)||0)+1); const m=t.match(/^(\d{4})-\d/); if(m) tf.set(m[1],(tf.get(m[1])||0)+1);});
+    p._codes=(p.codes||[]).map(c=>c.toLowerCase());
+    p._len=ts.length||1; tot+=p._len;
+    tf.forEach((c,t)=>{if(!IDX.has(t))IDX.set(t,[]); IDX.get(t).push([i,c]);});
+  });
+  AVG=tot/Math.max(1,PAGES.length);
+}
+function expand(q){
+  const base=toks(q).filter(t=>!STOP.has(t));
+  const nq=norm(q); const terms=new Map(); // term -> weight
+  base.forEach(t=>terms.set(t,1));
+  Object.keys(SYN).forEach(k=>{ if((" "+nq+" ").includes(" "+k+" ")||base.includes(k)) SYN[k].forEach(s=>toks(s).forEach(t=>{if(!STOP.has(t)&&!terms.has(t))terms.set(t,.45)})); });
+  return {base, terms, phrases: base.length>1? [base.join(" ")]:[]};
+}
+function bm25(term, i, tf){const n=PAGES.length, df=(IDX.get(term)||[]).length; const idf=Math.log(1+(n-df+.5)/(df+.5)); const k=1.2,b=.75; return idf*(tf*(k+1))/(tf+k*(1-b+b*PAGES[i]._len/AVG));}
+function search(q,opt={}){
+  if(!IDX) return [];
+  const E=expand(q); const sc=new Map(), hit=new Map();
+  const nq=norm(q), codes=new Set();
+  Object.keys(SYN).forEach(k=>{ if((" "+nq+" ").includes(" "+k+" ")) SYN[k].forEach(s=>{if(/^\d{4}(-\d)?$/.test(s))codes.add(s)}) });
+  E.base.forEach(t=>{if(/^\d{4}(-\d)?$/.test(t))codes.add(t)});
+  const spareIntent=/spare|kit|part|code/.test(nq);
+  E.terms.forEach((w,t)=>{(IDX.get(t)||[]).forEach(([i,c])=>{sc.set(i,(sc.get(i)||0)+w*bm25(t,i,c)); if(!hit.has(i))hit.set(i,new Set()); hit.get(i).add(t);});});
+  const out=[];
+  sc.forEach((s,i)=>{
+    const p=PAGES[i];
+    if(opt.onlyFD && !FRONTDUKE.has(p.doc)) return;
+    if(opt.filter && !opt.filter(p)) return;
+    const h=hit.get(i); const cov=E.base.length? E.base.filter(t=>h.has(t)||[...(SYN[t]||[])].some(x=>toks(x).every(y=>h.has(y)))).length/E.base.length : 0;
+    let s2=s*(.35+cov)*(DOCPRI[p.doc]||1); if(notFor7(p.title)) s2*=.4;
+    if(E.phrases.some(ph=>p._n.includes(ph))) s2*=1.6;
+    if(E.base.some(t=>p._title.includes(t))) s2*=1.25;
+    if(E.base.some(t=>/^\d{4}(-\d)?$/.test(t)&&p._ref.startsWith(t))) s2*=1.8;
+    if(/torque|nm|tighten/.test(norm(q)) && /\d\s?nm\b/.test(p._n)) s2*=1.4;
+    if(/torque|nm|tighten/.test(norm(q)) && p._ref.startsWith("0352")) s2*=2.5;
+    if(spareIntent && (p.doc==="CB"||/kit/.test(p._n))) s2*=1.3;
+    if([...codes].some(c=>p._ref.startsWith(c)||p._codes.some(x=>x.startsWith(c)))) s2*= (spareIntent&&p.doc==="CB")? 4 : 2.2;
+    out.push({i,p,score:s2,cov,hits:h});
+  });
+  out.sort((a,b)=>b.score-a.score);
+  // merge identical pages (merged bulletin files contain repeats)
+  const seen=new Map(), res=[];
+  for(const r of out){ const key=r.p.doc+"|"+r.p._n.replace(/\s+/g," ").slice(0,400)+"|"+r.p._n.length;
+    if(seen.has(key)){ seen.get(key).dups.push(r.p.p); continue; } r.dups=[]; seen.set(key,r); res.push(r); if(res.length>=(opt.max||12)) break; }
+  return {E, res};
+}
+
+/* ---------------- answer lines + 3 checks ---------------- */
+function bestLines(p,E){
+  const src=((p.text||"").trim().length>40? p.text : (p.text||"")+"\n"+(p.ocr||""));
+  const L=src.split("\n"); const want=[...E.terms.keys()];
+  const s=L.map(l=>{const n=norm(l);let v=0;want.forEach(t=>{if(n.includes(t))v+=E.terms.get(t)});return v});
+  let best=-1,bi=0; for(let i=0;i<L.length;i++){const w=s[i]+(s[i-1]||0)*.5+(s[i+1]||0)*.5+(s[i+2]||0)*.3; if(w>best){best=w;bi=i}}
+  const a=Math.max(0,bi-2), b=Math.min(L.length,bi+6);
+  let fromOcr=(p.text||"").trim().length<=40 && !!p.ocr;
+  if(best<=0 && p.ocr){ const O=p.ocr.split("\n"); const so=O.map(l=>{const n=norm(l);let v=0;want.forEach(t=>{if(n.includes(t))v++});return v}); const j=so.indexOf(Math.max(...so)); if(so[j]>0){fromOcr=true; return {txt:O.slice(Math.max(0,j-3),j+5).join("\n"),fromOcr};} }
+  return {txt:L.slice(a,b).join("\n").replace(/\n{3,}/g,"\n\n"), fromOcr};
+}
+const NUMRX=/(\d+(?:[.,]\d+)?)\s?(nm|bar|mm|°|kg|ms|µm|%|rpm|h|op\.? ?h)\b/gi;
+function checks(r,E,all){
+  const p=r.p, c=[];
+  // 1 - term match on the page itself
+  c.push(r.cov>=.99?["ok","Check 1: all your key words are on this page"]: r.cov>=.5?["warn",`Check 1: ${Math.round(r.cov*100)}% of your key words on this page`]:["bad","Check 1: weak match – read the page before relying on it"]);
+  // 2 - engine applicability
+  if(FRONTDUKE.has(p.doc)) c.push(["ok","Check 2: Front Duke W-X82 document"]);
+  else { const n=p._n; const fit=/w-x82|x82|rt-flex82|all rt-flex|rt-flex \/ w-x|rt-flex\/w-x|w-x type|w-x engines|rt-flex, w-x/.test(n);
+    c.push(fit?["ok","Check 2: bulletin text mentions X82 / all RT-flex–W-X engines"]:["warn","Check 2: general RT-flex material – confirm it applies to the W-X82"]); }
+  // 3 - cross-source agreement for values on this page
+  const vals=[...(bestLines(p,E).txt.matchAll(NUMRX))].map(m=>(m[1]+" "+m[2]).toLowerCase());
+  if(vals.length){ const others=all.filter(o=>o.p.doc!==p.doc).slice(0,8); const agree=vals.filter(v=>others.some(o=>o.p._n.includes(v.replace(" ",""))||o.p._n.includes(v)));
+    c.push(agree.length?["ok",`Check 3: ${agree.slice(0,3).join(", ")} also found in another document`]:["warn","Check 3: value found in this document only – read it on the page image"]); }
+  else { const others=all.filter(o=>o.p.doc!==p.doc && o.cov>=.5); c.push(others.length?["ok",`Check 3: same topic also in ${DOCS[others[0].p.doc]?.short||others[0].p.doc}`]:["warn","Check 3: only this document covers it"]); }
+  if(r.lines.fromOcr) c.push(["warn","Read from drawing text (OCR) – confirm the value on the page image"]);
+  return c;
+}
+function esc(s){return (s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function hl(s,E){let h=esc(s); [...E.terms.keys()].filter(t=>t.length>1).sort((a,b)=>b.length-a.length).forEach(t=>{const rx=new RegExp("("+t.replace(/[.*+?^${}()|[\]\\\/]/g,"\\$&")+")","gi"); h=h.replace(rx,"<mark>$1</mark>")}); return h}
+function refLabel(p){const d=DOCS[p.doc]; return `${d?d.short:p.doc} · ${p.ref||"—"} · PDF page ${p.p}`}
+
+async function renderResults(q,R,el,kind){
+  if(!PAGES.length){el.innerHTML=`<div class="card notfound">No documents loaded yet. Open the <b>Data pack</b> tab and load the pack files.</div>`;return;}
+  const res=R.res;
+  const dp=kind==="ask"? await renderDrawPanel(q,el):"";
+  if(!res.length || res[0].cov<.34){ el.innerHTML=dp+`<div class="card notfound"><b>Not found in the Front Duke documents.</b><div class="small">None of the loaded pages contains enough of your key words. Try other words (e.g. the manual section number like 5564, or the part name), or check the Library tab to see which documents are loaded.</div></div>`; return; }
+  res.forEach(r=>r.lines=bestLines(r.p,R.E));
+  const html=res.map((r,k)=>{const C=checks(r,R.E,res);
+    return `<div class="card res ${k===0?'ans':''}"><h3>${k===0?'Best match: ':''}<span class="ref">${esc(refLabel(r.p))}</span></h3>
+    <div class="small">${esc(r.p.title||"")}${r.dups&&r.dups.length?` · same page repeated at PDF page ${r.dups.join(", ")}`:""}</div>
+    <div class="lines">${hl(r.lines.txt,R.E)}</div>
+    <div>${C.map(([t,m])=>`<span class="tag t-${t}">${esc(m)}</span>`).join("")}</div>
+    <div class="row" style="margin-top:6px"><button class="g" onclick="openPage('${r.p.doc}',${r.p.p})">Open page</button></div></div>`}).join("");
+  const tv=tableHits(q);
+  const tvHtml=tv.length?`<div class="card ans"><h3 style="margin:0 0 6px">Verified values from the manual</h3><div class="small">Each value matched word for word on its page during the build${tv.some(r=>r.check)?"; drawing values were read from the page image":""}. Tap a row to open the page.</div><table class="tv">${tv.map(r=>`<tr onclick="openRef('${r.doc}','${r.ref}')" style="cursor:pointer"><td>${hl(r.item,R.E)}<div class="small">${esc(r.group)}</div></td><td><b>${esc(r.value)}</b>${r.note?`<div class="small">${esc(r.note)}</div>`:""}${r.check?`<div><span class="tag t-warn">${esc(r.check)}</span></div>`:""}</td><td class="small">${esc((DOCS[r.doc]?.short)||r.doc)} ${esc(r.ref)}</td></tr>`).join("")}</table></div>`:"";
+  el.innerHTML=dp+tvHtml+`<div class="small" style="margin:0 2px 8px">${res.length} pages ranked by relevance for “${esc(q)}”. Lines are copied word for word from the page.</div>`+html;
+  LAST={q,R};
+}
+let LAST=null;
+
+function tableHits(q){
+  if(!TV.length) return []; const E=expand(q); const want=E.base.filter(t=>!["torque","tightening","nm","value","values","what","much"].includes(t));
+  if(!/torque|nm|tighten|clearance|pressure|bar|angle|value|limit|max|min|tension/.test(norm(q))) return [];
+  return TV.map(r=>{const n=norm(r.item+" "+r.group+" "+r.note+" "+r.ref); let sc=0; want.forEach(t=>{if(n.includes(t))sc+=1; else (SYN[t]||[]).forEach(x=>{if(n.includes(norm(x)))sc+=.5})}); return [sc,r]})
+   .filter(x=>x[0]>=Math.max(1,want.length*.5)).sort((a,b)=>b[0]-a[0]).slice(0,8).map(x=>x[1]);
+}
+
+/* ---------------- drawings & parts panel ---------------- */
+const DRAWRX=/\b(drawing|drawings|drg|dwg|diagram|sketch|picture|pictures|figure|fig|schematic|arrangement|view|image|images)\b/;
+const SPARERX=/\b(spare|spares|kit|kits|part|parts|part no|code)\b/;
+function topicQ(q){return q.replace(/\b(drawing|drawings|drg|dwg|diagram|sketch|picture|pictures|figure|fig|schematic|image|images|show|me|please|give|the|of|for|all)\b/gi," ").replace(/\s+/g," ").trim()}
+const secOf=p=>(p.ref||"").split(" ")[0];
+const code6=s=>(s||"").slice(0,6);
+const isDraw=p=>!!(p.draw||(p.ocr&&p.ocr.length>30));
+function secPages(doc,sec){return PAGES.filter(x=>x.doc===doc&&secOf(x)===sec).sort((a,b)=>a.p-b.p)}
+function nextOf(p){const n=PAGES.find(x=>x.doc===p.doc&&x.p===p.p+1); return n&&secOf(n)===secOf(p)?n:null}
+function drawingSets(q,mode){
+  const tq=topicQ(q)||q, groups=[], used=new Set(); let code4="";
+  const add=(title,pgs,note)=>{pgs=pgs.filter((p,i)=>p&&!used.has(p.doc+"|"+p.p)&&pgs.indexOf(p)===i&&!notFor7(p.title)); pgs.forEach(p=>used.add(p.doc+"|"+p.p)); if(pgs.length) groups.push({title,pgs,note});};
+  const c4=p=>{const m=secOf(p).match(/^(\d{4})-\d/); return m?m[1]:""};
+  const E=expand(tq); const TB=E.base.filter(t=>t.length>2&&!/^(spares?|parts?|kits?|overhaul|overhauling|required|requirement|needed|list|code|codes|number|no|what|which|are)$/.test(t)); const topicHit=p=>TB.length&&TB.every(t=>p._n.includes(t)||(SYN[t]||[]).some(x=>p._n.includes(norm(x))));
+  const CODES=new Set(); TB.forEach(t=>(SYN[t]||[]).forEach(x=>{if(/^\d{4}/.test(x))CODES.add(x)})); Object.keys(SYN).forEach(k=>{if(k.includes(" ")&&norm(tq).includes(k))SYN[k].forEach(x=>{if(/^\d{4}/.test(x))CODES.add(x)})});
+  const relTitle=p=>(TB.length&&TB.every(t=>p._title.includes(t)||(SYN[t]||[]).some(x=>p._title.includes(norm(x)))))||[...CODES].some(c=>p._ref.startsWith(c));
+  const okSec=p=>/^\d{4}-\d/.test(secOf(p))&&!(mode==="draw"&&/^0360/.test(secOf(p)))&&(relTitle(p)||(mode==="draw"&&isDraw(p)&&topicHit(p)));
+  // 1. Maintenance Manual
+  const mm=search(tq,{filter:p=>p.doc==="MM"&&okSec(p),max:8}).res.filter(r=>r.cov>=.5);
+  if(mm.length){ code4=c4(mm[0].p); const secs=[...new Set(mm.map(r=>secOf(r.p)))].slice(0,mode==="draw"?2:1);
+    secs.forEach((sec,k)=>{ let pgs=secPages("MM",sec); const top=mm.find(r=>secOf(r.p)===sec).p;
+      if(mode==="draw"){let d=pgs.filter(isDraw); const dt=d.filter(topicHit); if(k>0&&!dt.length) return; if(dt.length) d=dt; pgs=d.length?d:[top,nextOf(top)];} else pgs=[top,nextOf(top)];
+      add("1 · Maintenance Manual "+sec+" – "+(top.title||"").split(" – ")[0], pgs.slice(0,6)); }); }
+  // 1b. other manuals (Operation & Data, Fitting & Acc) – drawings only
+  if(mode==="draw"){ const om=search(tq,{filter:p=>(p.doc==="OM"||p.doc==="FA")&&isDraw(p)&&!notFor7(p.title),max:4}).res.filter(r=>r.cov>=.6);
+    if(om.length){ const pgs=[]; om.slice(0,2).forEach(r=>{pgs.push(r.p); pgs.push(nextOf(r.p))}); add("1 · "+[...new Set(om.slice(0,2).map(r=>DOCS[r.p.doc]?.short||r.p.doc))].join(" / ")+" drawings", pgs.slice(0,4)); } }
+  if(mode==="spare"){ const fa=search(tq+" spare parts",{filter:p=>p.doc==="FA"&&relTitle(p),max:4}).res.filter(r=>r.cov>=.5);
+    if(fa.length){ const pgs=[]; fa.slice(0,2).forEach(r=>{pgs.push(r.p); pgs.push(nextOf(r.p))}); add("1 · Fitting & Acc – "+(fa[0].p.title||""), pgs.slice(0,4)); } }
+  // 2. Code Book – whole family of matching sections (drawing page + parts-list page each), in number order
+  const cb=search(tq,{filter:p=>p.doc==="CB"&&/^\d{4}-\d/.test(secOf(p))&&relTitle(p)&&!notFor7(p.title),max:12}).res.filter(r=>r.cov>=.5);
+  let fam=cb.length?c4(cb[0].p):""; if(code4&&cb.some(r=>c4(r.p)===code4)) fam=code4;
+  if(fam){ const tw=norm((cb.find(r=>c4(r.p)===fam)||cb[0]).p.title||"").split(" – ")[0].split(" / ")[0];
+    const secs=[...new Set(PAGES.filter(p=>p.doc==="CB"&&c4(p)===fam&&!notFor7(p.title)&&(norm(p.title).includes(tw)||cb.some(r=>r.p===p))).map(secOf))].sort().slice(0,4);
+    secs.forEach(sec=>add(`2 · Code Book ${sec} – ${(secPages("CB",sec)[0].title||"")} – drawing + parts list`, secPages("CB",sec).slice(0,4), code4&&fam===code4?"Same group "+code4+" as the Maintenance Manual":""));
+    if(!code4) code4=fam; }
+  // 3. Hyundai Final Drawings / spare sheets
+  const fdf=p=>p.doc==="FD"&&(mode==="spare"?/^A24-(267372|257723|270833)/.test(p.ref||""):!/^(A24-270728|A24-27103[78]|FD-)/.test(p.ref||""));
+  let fd=code4? PAGES.filter(p=>fdf(p)&&(p.codes||[]).some(c=>c.startsWith(code4))).sort((a,b)=>a.p-b.p) : [];
+  const fdS=search(tq,{filter:fdf,max:6}).res.filter(r=>r.cov>=.6).map(r=>r.p);
+  const linked=fd.length>0; fd=fd.concat(fdS.filter(p=>!fd.includes(p))).slice(0,4);
+  if(fd.length){ const pgs=[]; fd.forEach(p=>{pgs.push(p); const n=nextOf(p); if(n&&mode==="draw")pgs.push(n)});
+    add("3 · Hyundai Final Drawings"+(mode==="spare"?" – spare sheet (part no., qty supplied)":""), pgs.slice(0,6), linked?"Plate no. "+code4+" on the sheet matches the manual":""); }
+  return groups;
+}
+let PANELURL=[];
+async function renderDrawPanel(q,el){
+  PANELURL.forEach(u=>URL.revokeObjectURL(u)); PANELURL=[];
+  const nq=norm(q); const mode=DRAWRX.test(nq)?"draw":((SPARERX.test(nq)||/\b(cx|vf)\d{5}\b/.test(nq))?"spare":""); if(!mode) return "";
+  const G=drawingSets(q,mode); if(!G.length) return "";
+  const id="dp"+Date.now();
+  setTimeout(async()=>{for(const g of G) for(const p of g.pgs){const im=document.getElementById(id+"_"+p.doc+"_"+p.p); if(!im) continue; const b=await get("imgs",p.doc+"|"+p.p); if(b){const u=URL.createObjectURL(b); PANELURL.push(u); im.src=u;} else im.alt="Page image not loaded on this device";}},0);
+  return `<div class="card ans dset"><h3 style="margin:0">${mode==="draw"?"Drawings":"Spare parts – drawings &amp; parts lists"}</h3><div class="small">In order: Maintenance Manual → Code Book → Hyundai Final Drawings. Scroll down. Tap a page to zoom.</div>`+
+   G.map(g=>`<h4>${esc(g.title)}</h4>${g.note?`<span class="tag t-ok">${esc(g.note)}</span>`:""}`+g.pgs.map(p=>`<div class="dpg"><div class="cap"><b>${esc(refLabel(p))}</b>${p.title?" — "+esc(p.title.slice(0,90)):""}</div><img id="${id}_${p.doc}_${p.p}" alt="loading…" onclick="openPage('${p.doc}',${p.p})"></div>`).join("")).join("")+`</div>`;
+}
+/* ---------------- Ask Claude prompt ---------------- */
+function claudePrompt(q,R){
+  const res=R.res.slice(0,8); res.forEach(r=>r.lines=r.lines||bestLines(r.p,R.E));
+  const ctx=res.map((r,k)=>`[S${k+1}] ${refLabel(r.p)} — ${r.p.title||""}\n"""\n${((r.p.text||"").trim().length>40?r.p.text:(r.p.text+"\n"+r.p.ocr)).slice(0,3500)}\n"""`).join("\n\n");
+  const tv=tableHits(q); const tctx=tv.length?"\n\nVERIFIED TABLE VALUES (each checked against its page)\n"+tv.map((r,k)=>`[T${k+1}] ${r.item}: ${r.value} (${r.note||""}) — ${DOCS[r.doc]?.short||r.doc} ${r.ref}`).join("\n"):"";
+  return `You are answering for the Chief Engineer of MT Front Duke (VLCC). Main engine: HHI-Wärtsilä W7X82-T II (Delta Tuning), WECS-9520, 7 cylinders.
+
+STRICT RULES
+1. Use ONLY the source passages below. Do not use general knowledge, other engine types or memory.
+2. Every statement, figure and part number must end with its source tag, e.g. [S2].
+3. Copy figures (torques, pressures, clearances, part codes) exactly as written in the source. Never convert, round or estimate.
+4. If the passages do not contain the answer, reply exactly: "Not found in the Front Duke documents provided." Then say which manual section would need to be checked.
+5. If two sources give different values, show both with their tags and say they differ.
+6. Before answering, check your answer three times against the passages: (a) every figure matches the source text character for character, (b) every source is for the W-X82 / Front Duke or states it applies to it, (c) nothing in the answer is missing a tag. Remove anything that fails.
+7. List the answers in order of relevance. Keep it short and practical.
+
+QUESTION: ${q}
+
+SOURCE PASSAGES
+${ctx}${tctx}`;
+}
+
+/* ---------------- page viewer ---------------- */
+let VIEW={doc:null,p:0,z:1,txt:false}; let objURL=null;
+async function openPage(doc,p){
+  VIEW.doc=doc; VIEW.p=p; const pg=PAGES.find(x=>x.doc===doc&&x.p===p);
+  document.getElementById("viewer").style.display="flex";
+  document.getElementById("vt").textContent=pg?refLabel(pg)+(pg.title?" — "+pg.title:""):doc+" p."+p;
+  const blob=await get("imgs",doc+"|"+p); const img=document.getElementById("vimg"), pre=document.getElementById("vtext");
+  if(objURL){URL.revokeObjectURL(objURL);objURL=null}
+  if(blob){objURL=URL.createObjectURL(blob); img.src=objURL; img.classList.toggle("hidden",VIEW.txt); }
+  else { img.removeAttribute("src"); img.classList.add("hidden"); VIEW.txt=true; }
+  pre.textContent=pg?(pg.text+(pg.ocr?"\n\n— text recognised from the drawing (OCR) —\n"+pg.ocr:"")):"";
+  pre.classList.toggle("hidden",!VIEW.txt && !!blob);
+  applyZoom();
+}
+function applyZoom(){const img=document.getElementById("vimg"); const w=document.getElementById("vp").clientWidth; img.style.width=(w*VIEW.z)+"px";}
+function step(d){const list=PAGES.filter(x=>x.doc===VIEW.doc).map(x=>x.p).sort((a,b)=>a-b); const k=list.indexOf(VIEW.p)+d; if(k>=0&&k<list.length) openPage(VIEW.doc,list[k]);}
+
+/* ---------------- jobs ---------------- */
+let JOBS=[]; let JST={};
+async function renderJobs(){
+  JOBS=(await get("kv","jobs"))||[]; JST=(await get("kv","jobstatus"))||{};
+  const q=norm(document.getElementById("jq").value), f=document.getElementById("jf").value;
+  const el=document.getElementById("jobs");
+  if(!JOBS.length){el.innerHTML=`<div class="card small">Load the Docking 2026 pack (FD-ME-DD.zip) to see the main engine dry dock jobs.</div>`;return;}
+  const cnt={}; JOBS.forEach(j=>{const s=(JST[j.no]||{}).s||"Pending"; cnt[s]=(cnt[s]||0)+1});
+  document.getElementById("jsum").textContent=`${JOBS.length} main engine jobs · `+Object.entries(cnt).map(([k,v])=>k+": "+v).join(" · ");
+  el.innerHTML=JOBS.filter(j=>(!q||norm(j.no+" "+j.title+" "+j.text).includes(q))&&(!f||((JST[j.no]||{}).s||"Pending")===f)).map(j=>{
+    const st=(JST[j.no]||{}).s||"Pending";
+    return `<div class="card job" onclick="toggleJob('${j.no}')"><div class="row" style="justify-content:space-between"><b>${esc(j.no)} ${esc(j.title)}</b><span class="st st-${st}">${st}</span></div>
+    <div class="small">${esc(j.meta||"")}</div><div id="jd-${j.no.replace('.','_')}" class="hidden" onclick="event.stopPropagation()"></div></div>`}).join("");
+}
+function toggleJob(no){
+  const el=document.getElementById("jd-"+no.replace(".","_")); if(!el.classList.contains("hidden")){el.classList.add("hidden");return;}
+  const j=JOBS.find(x=>x.no===no); const st=JST[no]||{};
+  const links=(j.related||[]).map(code=>{const pg=PAGES.find(p=>(p.ref||"").startsWith(code)); return pg?`<button class="g" style="margin:2px" onclick="openPage('${pg.doc}',${pg.p})">${esc(code)} ${esc((pg.title||"").slice(0,48))}</button>`:`<span class="tag t-warn">${esc(code)} – manual not loaded yet</span>`}).join("");
+  el.innerHTML=`<div class="lines">${esc(j.text)}</div>
+   <div class="small"><b>Manual procedures for this job</b> (links open the page):</div><div>${links||'<span class="small">—</span>'}</div>
+   <div class="row" style="margin-top:6px">${(j.pages||[]).map(p=>`<button class="g" onclick="openPage('DD',${p})">Spec page ${p}</button>`).join("")}</div>
+   <div class="row" style="margin-top:8px"><select id="js-${no}" style="max-width:180px">${["Pending","InProgress","Done","Deferred","NotApplicable"].map(s=>`<option ${s===(st.s||"Pending")?"selected":""}>${s}</option>`).join("")}</select>
+   <input type="text" id="jn-${no}" placeholder="Notes (readings, service engineer remarks…)" value="${esc(st.n||"")}"><button class="b" onclick="saveJob('${no}')">Save</button></div>
+   <div class="small">${st.t?("Last saved "+new Date(st.t).toLocaleString()):""}</div>`;
+  el.classList.remove("hidden");
+}
+async function saveJob(no){JST[no]={s:document.getElementById("js-"+no).value,n:document.getElementById("jn-"+no).value,t:Date.now()}; await put("kv","jobstatus",JST); renderJobs();}
+function exportJobs(){const rows=[["Job","Title","Status","Notes","Saved"]].concat(JOBS.map(j=>{const s=JST[j.no]||{};return [j.no,j.title,s.s||"Pending",s.n||"",s.t?new Date(s.t).toISOString():""]}));
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n"); const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="FrontDuke_ME_drydock_status.csv"; a.click();}
+
+/* ---------------- tables ---------------- */
+let TV=[];
+async function renderTables(){
+  TV=(await get("kv","tables"))||[]; const q=norm(document.getElementById("tq").value);
+  const el=document.getElementById("tv");
+  if(!TV.length){el.innerHTML=`<tr><td class="small">Load the Tables pack (FD-ME-TABLES.zip).</td></tr>`;return;}
+  el.innerHTML=`<tr><th>Item</th><th>Value</th><th>Notes</th><th>Source</th></tr>`+TV.filter(r=>!q||norm(r.item+" "+r.value+" "+r.note+" "+r.group+" "+r.ref).includes(q)).map(r=>
+   `<tr onclick="openRef('${r.doc}','${r.ref}')" style="cursor:pointer"><td><div class="small">${esc(r.group)}</div>${esc(r.item)}</td><td><b>${esc(r.value)}</b></td><td class="small">${esc(r.note||"")}${r.check?`<div><span class="tag t-warn">${esc(r.check)}</span></div>`:""}</td><td class="small">${esc((DOCS[r.doc]?.short)||r.doc)} ${esc(r.ref)}</td></tr>`).join("");
+}
+function openRef(doc,ref){const code=ref.split(" ")[0]; const pgno=(ref.match(/p\.(\d+)\/\d+/)||[])[1];
+  const pg=PAGES.find(p=>p.doc===doc&&(p.ref||"").startsWith(code)&&(!pgno||(p.ref||"").includes("p."+pgno+"/")))||PAGES.find(p=>p.doc===doc&&(p.ref||"").startsWith(code));
+  if(pg) openPage(pg.doc,pg.p); else alert(`${ref}: this manual is not loaded yet on this device.`);}
+
+/* ---------------- library ---------------- */
+function renderDocs(){const ids=Object.keys(DOCS); document.getElementById("docs").innerHTML=ids.length?ids.map(id=>{const d=DOCS[id];return `<div>• <b>${esc(d.name)}</b> – ${d.count} pages${d.hasImages?" with page images":" (text only – page images pending)"} · pack ${esc(d.built||"")}</div>`}).join(""):"—";}
+function renderLib(){const el=document.getElementById("lib"); const ids=Object.keys(DOCS);
+  if(!ids.length){el.innerHTML=`<div class="card small">No documents loaded.</div>`;return;}
+  el.innerHTML=ids.map(id=>{const d=DOCS[id]; const secs=[]; const seen=new Set(); PAGES.filter(p=>p.doc===id).sort((a,b)=>a.p-b.p).forEach(p=>{const s=(p.ref||"").split(" ")[0]; if(s&&!seen.has(s)){seen.add(s);secs.push(p)}});
+   return `<div class="card"><b>${esc(d.name)}</b><div class="small">${d.count} pages</div><details><summary class="small">Sections (${secs.length})</summary>${secs.map(p=>`<div class="small"><a href="#" onclick="openPage('${id}',${p.p});return false">${esc(p.ref.split(" ")[0])}</a> ${esc((p.title||"").slice(0,70))}</div>`).join("")}</details></div>`}).join("");}
+
+/* ---------------- pack loader ---------------- */
+async function loadPacks(files){
+  const bar=document.getElementById("pbar"), msg=document.getElementById("pmsg");
+  for(const f of files){
+    msg.textContent="Opening "+f.name+" …"; const z=await JSZip.loadAsync(f);
+    const man=JSON.parse(await z.file("manifest.json").async("string"));
+    if(man.type==="doc"){
+      const pages=JSON.parse(await z.file("pages.json").async("string"));
+      await put("pages",man.doc.id,pages);
+      const imgs=Object.keys(z.files).filter(n=>n.startsWith("img/")&&n.endsWith(".jpg"));
+      let k=0;
+      for(let i=0;i<imgs.length;i+=40){
+        const batch=await Promise.all(imgs.slice(i,i+40).map(async n=>[n,await z.file(n).async("blob")]));
+        await new Promise((res,rej)=>{const t=DB.transaction("imgs","readwrite");const s=t.objectStore("imgs");batch.forEach(([n,b])=>s.put(new Blob([b],{type:"image/jpeg"}),man.doc.id+"|"+n.slice(4,-4)));t.oncomplete=res;t.onerror=()=>rej(t.error)});
+        k+=batch.length; bar.style.width=(100*k/imgs.length)+"%"; msg.textContent=`${f.name}: ${k}/${imgs.length} page images stored`;
+      }
+      man.doc.count=pages.length; man.doc.built=man.built; await put("docs",man.doc.id,man.doc);
+      if(man.jobs) await put("kv","jobs",man.jobs);
+    } else if(man.type==="imgs"){
+      const imgs=Object.keys(z.files).filter(n=>n.startsWith("img/")&&n.endsWith(".jpg")); let k=0;
+      for(let i=0;i<imgs.length;i+=40){const batch=await Promise.all(imgs.slice(i,i+40).map(async n=>[n,await z.file(n).async("blob")]));
+        await new Promise((res,rej)=>{const t=DB.transaction("imgs","readwrite");const st=t.objectStore("imgs");batch.forEach(([n,b])=>st.put(new Blob([b],{type:"image/jpeg"}),man.doc+"|"+n.slice(4,-4)));t.oncomplete=res;t.onerror=()=>rej(t.error)});
+        k+=batch.length; bar.style.width=(100*k/imgs.length)+"%"; msg.textContent=`${f.name}: ${k}/${imgs.length} page images stored`;}
+    } else if(man.type==="tables"){ await put("kv","tables",JSON.parse(await z.file("tables.json").async("string"))); }
+    msg.textContent=f.name+" loaded."; bar.style.width="100%";
+  }
+  await loadAll(); msg.textContent="All selected packs loaded. Total pages searchable: "+PAGES.length;
+}
+
+/* ---------------- wiring ---------------- */
+function tab(t){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t)); document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hidden",s.id!=="t-"+t)); window.scrollTo(0,0)}
+document.getElementById("tabs").onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+const doAsk=()=>{const q=document.getElementById("q").value.trim(); if(!q)return; const R=search(q,{onlyFD:document.getElementById("onlyFD").checked}); renderResults(q,R,document.getElementById("out"),"ask")};
+document.getElementById("go").onclick=doAsk; document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")doAsk()});
+document.getElementById("askc").onclick=async()=>{const q=document.getElementById("q").value.trim(); if(!q){alert("Type your question first.");return;}
+  const R=search(q,{}); if(!R.res||!R.res.length){alert("Nothing found in the documents to send.");return;} renderResults(q,R,document.getElementById("out"),"ask");
+  const txt=claudePrompt(q,R); try{await navigator.clipboard.writeText(txt);}catch(e){const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();}
+  if(confirm("Question and source passages copied.\n\nOpen the Claude app now and paste? (needs internet)")) window.open("https://claude.ai/new","_blank");};
+const doAl=()=>{const q=document.getElementById("aq").value.trim(); if(!q)return; const R=search(q,{filter:p=>p.doc!=="CB"&&p.doc!=="DD"&&(p.doc!=="OM"||/^(4002|4003|05\d\d|08\d\d|9\d\d\d|4618|5591|5556|5562)/.test(p.ref||""))}); renderResults(q,R,document.getElementById("aout"))};
+document.getElementById("ago").onclick=doAl; document.getElementById("aq").addEventListener("keydown",e=>{if(e.key==="Enter")doAl()});
+document.getElementById("jq").oninput=renderJobs; document.getElementById("jf").onchange=renderJobs; document.getElementById("jexp").onclick=exportJobs;
+document.getElementById("tq").oninput=renderTables;
+document.getElementById("file").onchange=e=>loadPacks([...e.target.files]).catch(err=>{document.getElementById("pmsg").textContent="Error: "+err.message});
+document.getElementById("vx").onclick=()=>{document.getElementById("viewer").style.display="none"};
+document.getElementById("vprev").onclick=()=>step(-1); document.getElementById("vnext").onclick=()=>step(1);
+document.getElementById("vzi").onclick=()=>{VIEW.z=Math.min(4,VIEW.z*1.3);applyZoom()}; document.getElementById("vzo").onclick=()=>{VIEW.z=Math.max(.5,VIEW.z/1.3);applyZoom()};
+document.getElementById("vtx").onclick=()=>{VIEW.txt=!VIEW.txt; document.getElementById("vimg").classList.toggle("hidden",VIEW.txt); document.getElementById("vtext").classList.toggle("hidden",!VIEW.txt)};
+document.getElementById("persist").onclick=async()=>{const ok=navigator.storage&&navigator.storage.persist?await navigator.storage.persist():false; const est=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null; document.getElementById("pst").textContent=(ok?"Stored permanently.":"The browser did not grant permanent storage – install the app to the home screen and try again.")+(est?` Using ${(est.usage/1e6).toFixed(0)} MB.`:"")};
+document.getElementById("wipe").onclick=async()=>{if(!confirm("Delete all loaded documents and job status from this device?"))return; DB.close(); indexedDB.deleteDatabase(DBN); location.reload();};
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(()=>{document.getElementById("swst").textContent="Offline mode: ready."}).catch(()=>{document.getElementById("swst").textContent="Offline app shell not available in this browser view – use the installed app or the downloaded file."});}
+(async()=>{DB=await idb(); await loadAll(); if(!PAGES.length) tab("setup");})();
+</script>
+</body>
+</html>

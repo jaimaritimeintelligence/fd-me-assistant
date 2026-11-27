@@ -4,131 +4,157 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Front Duke ME Assistant</title>
-<meta name="theme-color" content="#0b2540">
+<meta name="theme-color" content="#071a33">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-:root{--bg:#f4f6f8;--card:#fff;--ink:#14212e;--mute:#5b6b7a;--line:#d9e0e6;--navy:#0b2540;--acc:#0a6ebd;--ok:#1b7f3b;--warn:#a86400;--bad:#b3261e;--hl:#fff1a8}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{background:var(--navy);color:#fff;padding:10px 14px calc(8px) 14px;position:sticky;top:0;z-index:5}
-header h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.2px}
-header .sub{font-size:12px;opacity:.8}
-nav{display:flex;gap:2px;overflow-x:auto;background:#0f3157;position:sticky;top:52px;z-index:5}
-nav button{flex:1 0 auto;background:none;border:0;color:#cfe0f1;padding:10px 12px;font-size:14px;border-bottom:3px solid transparent}
-nav button.on{color:#fff;border-bottom-color:#7cc4ff;font-weight:600}
-main{padding:12px;max-width:980px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-input[type=search],input[type=text],textarea,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
-button.b{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;font-weight:600}
-button.g{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
-.small{font-size:12px;color:var(--mute)}
-.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;border:1px solid var(--line);margin:2px 4px 2px 0;background:#f7f9fb}
-.t-ok{color:var(--ok);border-color:#9bd3ad;background:#eef8f1}.t-warn{color:var(--warn);border-color:#f0c98a;background:#fff7ea}.t-bad{color:var(--bad);border-color:#f0a9a4;background:#fdeeed}
-.res h3{margin:0 0 4px;font-size:15px}
-.ref{font-weight:600;color:var(--navy)}
-.lines{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0;max-height:260px;overflow:auto}
-mark{background:var(--hl);padding:0 1px}
-.ans{border-left:4px solid var(--acc)}
-.notfound{border-left:4px solid var(--bad)}
-#viewer{position:fixed;inset:0;background:rgba(10,20,30,.96);z-index:20;display:none;flex-direction:column}
-#viewer .bar{background:#0b2540;display:flex;gap:6px;padding:8px;align-items:center;color:#fff;flex-wrap:wrap}
-#viewer .bar .ttl{flex:1;font-size:13px;min-width:160px}
-#viewer .pane{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#222}
-#viewer img{display:block;margin:0 auto;background:#fff;transform-origin:top left}
-#viewer pre{color:#e6eef5;white-space:pre-wrap;padding:12px;font-size:13px;margin:0}
-.job{cursor:pointer}
-.st{font-size:11px;font-weight:700;padding:2px 8px;border-radius:12px;color:#fff}
-.st-Pending{background:#6b7785}.st-InProgress{background:#0a6ebd}.st-Done{background:#1b7f3b}.st-Deferred{background:#a86400}.st-NotApplicable{background:#999}
-table.tv{border-collapse:collapse;width:100%;font-size:13px}
-table.tv td,table.tv th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
-table.tv th{background:#eef2f6;position:sticky;top:0}
+:root{
+ --navy:#071a33;--navy2:#0d2b52;--navy3:#163d6e;--gold:#f5a524;--gold2:#ff8a00;--goldsoft:#fff4e0;
+ --bg:#eef2f7;--card:#ffffff;--ink:#0f1c2d;--mute:#5d6b7c;--line:#e2e8f0;
+ --ok:#15803d;--okbg:#e9f7ef;--warn:#b45309;--warnbg:#fff6e5;--bad:#b91c1c;--badbg:#fdecec;
+ --mm:#2563eb;--cb:#059669;--fd:#7c3aed;--om:#0891b2;--fa:#db2777;--sl:#64748b;--al:#dc2626;
+ --r:18px;--sh:0 1px 2px rgba(7,26,51,.06),0 8px 24px rgba(7,26,51,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,sans-serif}
+button{font:inherit;cursor:pointer}
 .hidden{display:none!important}
-.prog{height:6px;background:#e3e9ef;border-radius:4px;overflow:hidden}.prog>i{display:block;height:100%;background:var(--acc);width:0}
-.dset h4{margin:12px 0 4px;font-size:14px;color:var(--navy);border-top:1px solid var(--line);padding-top:8px}
-.dpg{margin:0 0 12px}.dpg img{width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:#fff;min-height:120px}
-.dpg .cap{font-size:12px;color:var(--mute);margin:3px 0}
-.drop{border:2px dashed #9fb3c6;border-radius:10px;padding:18px;text-align:center;background:#fbfdff}
+/* header */
+header{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 60%,var(--navy3) 100%);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;box-shadow:0 4px 18px rgba(7,26,51,.25)}
+.hrow{display:flex;align-items:center;gap:12px}
+.emblem{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:grid;place-items:center;font-weight:800;color:var(--navy);font-size:14px;letter-spacing:.5px;box-shadow:0 4px 14px rgba(245,165,36,.45)}
+header h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow>div:nth-child(3){min-width:0}
+header .sub{font-size:11.5px;opacity:.75;letter-spacing:.3px}
+.hback{background:rgba(255,255,255,.12);border:0;color:#fff;width:36px;height:36px;border-radius:11px;font-size:18px}
+.hstat{margin-left:auto;font-size:11px;background:rgba(255,255,255,.1);padding:5px 9px;border-radius:20px;white-space:nowrap}
+.hstat i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34d399;margin-right:5px;vertical-align:middle}
+/* main */
+main{padding:14px 14px calc(150px + env(safe-area-inset-bottom));max-width:860px;margin:0 auto}
+.screen{animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* bottom nav */
+nav.bn{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.bn button{flex:1;background:none;border:0;color:#7b8794;font-size:10.5px;font-weight:600;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:12px}
+nav.bn button svg{width:22px;height:22px}
+nav.bn button.on{color:var(--navy2)}
+nav.bn button.on svg{color:var(--gold2)}
+/* ask bar */
+.askbar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:29;padding:8px 12px;background:linear-gradient(180deg,rgba(238,242,247,0),var(--bg) 35%)}
+.askin{max-width:860px;margin:0 auto;display:flex;gap:8px;background:#fff;border-radius:26px;padding:6px 6px 6px 16px;box-shadow:var(--sh);border:1px solid var(--line)}
+.askin input{flex:1;border:0;outline:0;font:inherit;font-size:16px;background:transparent;min-width:0}
+.send{width:42px;height:42px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy);display:grid;place-items:center;box-shadow:0 4px 12px rgba(255,138,0,.35)}
+.send svg{width:20px;height:20px}
+/* home */
+.hero{background:linear-gradient(150deg,var(--navy) 0%,var(--navy2) 55%,#1d4f8c 100%);color:#fff;border-radius:24px;padding:22px 20px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(245,165,36,.35),transparent 70%)}
+.hero h2{margin:0 0 4px;font-size:22px;font-weight:750}
+.hero p{margin:0;opacity:.8;font-size:13.5px}
+.stats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.1);border-radius:12px;padding:7px 10px;font-size:11.5px}
+.stat b{display:block;font-size:15px;color:var(--gold)}
+.sect{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.8px;margin:20px 4px 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#fff;border:1px solid var(--line);border-radius:20px;padding:9px 14px;font-size:14px;color:var(--navy2);font-weight:600;box-shadow:0 1px 2px rgba(7,26,51,.05)}
+.chip.gold{background:var(--goldsoft);border-color:#f9d79a;color:#8a4b00}
+.chip.navy{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border-radius:18px;padding:14px;box-shadow:var(--sh);border:0;text-align:left;color:var(--ink)}
+.tile .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;margin-bottom:8px}
+.tile b{display:block;font-size:14.5px}.tile span{font-size:12px;color:var(--mute)}
+/* conversation */
+.qb{display:flex;justify-content:flex-end;margin:4px 0 12px}
+.qb div{background:linear-gradient(135deg,var(--navy2),var(--navy3));color:#fff;padding:11px 15px;border-radius:20px 20px 6px 20px;max-width:85%;box-shadow:var(--sh);font-weight:500}
+.ab{display:flex;gap:10px;align-items:flex-start}
+.ab .av{flex:0 0 32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:grid;place-items:center;font-weight:800;font-size:11px;color:var(--navy);margin-top:2px}
+.ab .body{flex:1;min-width:0}
+.say{background:#fff;border-radius:6px 20px 20px 20px;padding:13px 15px;box-shadow:var(--sh);margin-bottom:10px}
+.say p{margin:0 0 6px}.say p:last-child{margin:0}
+.card{background:#fff;border-radius:var(--r);padding:14px;box-shadow:var(--sh);margin-bottom:10px;border:1px solid rgba(226,232,240,.7)}
+.card h3{margin:0 0 6px;font-size:15.5px}
+.card h4{margin:12px 0 6px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px}
+.small{font-size:12.5px;color:var(--mute)}
+.btn{border:0;border-radius:12px;padding:9px 14px;font-weight:650;font-size:13.5px;background:var(--navy2);color:#fff}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy)}
+.btn.ghost{background:#f1f5f9;color:var(--navy2)}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:650;padding:3px 9px;border-radius:20px;margin:2px 4px 2px 0;background:#f1f5f9;color:#334155}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-warn{background:var(--warnbg);color:var(--warn)}.t-bad{background:var(--badbg);color:var(--bad)}
+.fn{font-size:11px;font-weight:800;padding:2px 8px;border-radius:7px;color:#fff;letter-spacing:.4px}
+.fn-ALM{background:#f59e0b}.fn-SLD{background:#ea580c}.fn-SHD{background:#b91c1c}.fn-CTR,.fn-IND{background:#64748b}
+.doc{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;color:#fff;letter-spacing:.4px;vertical-align:1px}
+.d-MM{background:var(--mm)}.d-CB{background:var(--cb)}.d-FD{background:var(--fd)}.d-OM{background:var(--om)}.d-FA{background:var(--fa)}.d-SLF,.d-SL2,.d-SL3{background:var(--sl)}.d-DD{background:#0f766e}.d-BMS{background:#475569}
+.ref{font-size:12px;color:var(--mute)}
+.lines{font-size:13.5px;white-space:pre-wrap;background:#f8fafc;border-radius:12px;padding:10px 12px;margin:8px 0;border-left:3px solid var(--gold)}
+.para{margin:0 0 6px}.para.step{padding-left:18px;text-indent:-18px}.para.warn{background:var(--warnbg);color:#7c3a00;border-radius:10px;padding:8px 10px;font-weight:600}
+mark{background:#ffe9b3;border-radius:3px;padding:0 2px}
+.item{display:flex;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.item:last-child{border-bottom:0}
+.item .tg{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:13px;color:var(--navy2);min-width:96px}
+.item .tx{flex:1;min-width:0}.item .tx b{display:block;font-size:14px;font-weight:600}
+.item .chev{color:#cbd5e1;font-size:20px}
+table.tv{border-collapse:collapse;width:100%;font-size:13.5px}
+table.tv td,table.tv th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+table.tv th{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+td.cx{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--cb);white-space:nowrap}
+.choice{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px;font-weight:600;color:var(--navy2)}
+.choice small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.choice.all{border-style:dashed;color:var(--mute)}
+details.src summary{cursor:pointer;color:var(--navy2);font-weight:650;font-size:13.5px;padding:6px 0;list-style:none}
+details.src summary::-webkit-details-marker{display:none}
+.checks{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px}
+.dpg{margin:0 0 14px}.dpg img{width:100%;display:block;border-radius:12px;border:1px solid var(--line);background:#fff;min-height:120px}
+.dpg .cap{font-size:12px;color:var(--mute);margin:4px 2px}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.thinking{display:flex;gap:5px;padding:14px}.thinking i{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:b 1s infinite}.thinking i:nth-child(2){animation-delay:.15s}.thinking i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:none}}
+/* viewer */
+#viewer{position:fixed;inset:0;background:#0b1220;z-index:50;display:none;flex-direction:column}
+#viewer .bar{background:linear-gradient(135deg,var(--navy),var(--navy2));display:flex;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;align-items:center;color:#fff}
+#viewer .bar .ttl{flex:1;font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewer .bar button{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;min-width:36px;height:36px;font-size:15px}
+#viewer .pane{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+#viewer img{display:block;margin:0 auto;background:#fff}
+#viewer pre{color:#e2e8f0;white-space:pre-wrap;padding:14px;font-size:13px;margin:0}
+input.f,select.f,textarea.f{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.st{font-size:11px;font-weight:800;padding:3px 9px;border-radius:12px;color:#fff}
+.st-Pending{background:#64748b}.st-InProgress{background:#2563eb}.st-Done{background:#15803d}.st-Deferred{background:#b45309}.st-NotApplicable{background:#94a3b8}
+.prog{height:6px;background:#e2e8f0;border-radius:4px;overflow:hidden}.prog>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0}
+.drop{border:2px dashed #cbd5e1;border-radius:16px;padding:18px;text-align:center;background:#fafcff}
 </style>
 </head>
 <body>
-<header><h1>Front Duke ME Assistant</h1><div class="sub">W7X82-T II · WECS-9520 · answers only from your ship's documents</div></header>
-<nav id="tabs">
-  <button data-t="ask" class="on">Ask</button>
-  <button data-t="jobs">Dry dock jobs</button>
-  <button data-t="tables">Torques &amp; clearances</button>
-  <button data-t="alarms">Alarms</button>
-  <button data-t="lib">Library</button>
-  <button data-t="setup">Data pack</button>
+<header><div class="hrow">
+  <button class="hback hidden" id="hb" aria-label="Back">‹</button>
+  <div class="emblem">FD</div>
+  <div><h1>Front Duke · ME Assistant</h1><div class="sub">W7X82-T II · WECS-9520</div></div>
+  <div class="hstat"><i></i>Offline</div>
+</div></header>
+<main id="main"></main>
+<div class="askbar" id="askbar"><div class="askin">
+  <input id="q" type="search" enterkeyhint="send" placeholder="Ask about the main engine…" autocomplete="off">
+  <button class="send" id="go" aria-label="Ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</div></div>
+<nav class="bn" id="bn">
+  <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Assistant</button>
+  <button data-v="jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Dry dock</button>
+  <button data-v="alarms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>Alarms</button>
+  <button data-v="values"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Values</button>
+  <button data-v="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6v15H4zM10 5h4v15h-4zM15 6l4-1 2 14-4 1z"/></svg>Library</button>
+  <button data-v="packs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Packs</button>
 </nav>
-<main>
-
-<section id="t-ask">
-  <div class="card">
-    <input id="q" type="search" placeholder="Ask anything about the main engine… e.g. spares to overhaul an ICU" autocomplete="off">
-    <div class="row" style="margin-top:8px">
-      <button class="b" id="go">Search all documents</button>
-      <button class="g" id="askc" title="Copies your question + the exact passages for the Claude app">Ask Claude (online)</button>
-      <label class="small"><input type="checkbox" id="onlyFD"> Front Duke manuals only</label>
-    </div>
-    <div class="small" style="margin-top:6px">Offline: shows the exact lines from the pages, ranked by relevance, each checked 3 times. Online: “Ask Claude” sends only these passages with strict no-guess rules.</div>
-  </div>
-  <div id="out"></div>
-</section>
-
-<section id="t-jobs" class="hidden">
-  <div class="card"><div class="row"><input id="jq" type="search" placeholder="Filter jobs (e.g. 600.24, VCU, turbocharger)"><select id="jf" style="max-width:170px"><option value="">All status</option><option>Pending</option><option>InProgress</option><option>Done</option><option>Deferred</option><option>NotApplicable</option></select></div>
-  <div class="small" id="jsum" style="margin-top:6px"></div>
-  <div class="row" style="margin-top:6px"><button class="g" id="jexp">Export status (CSV)</button></div></div>
-  <div id="jobs"></div>
-</section>
-
-<section id="t-tables" class="hidden">
-  <div class="card"><input id="tq" type="search" placeholder="Filter (e.g. fuel pump, ICU, Nm, cylinder cover, main bearing)">
-  <div class="small" style="margin-top:6px">Each value is copied from the page shown in its row. Tap a row to open that page and read the value yourself. “Check” notes show where two documents give different values.</div></div>
-  <div class="card" style="padding:0;overflow:auto;max-height:70vh"><table class="tv" id="tv"></table></div>
-</section>
-
-<section id="t-alarms" class="hidden">
-  <div class="card"><input id="aq" type="search" placeholder="Alarm text or failure ID (e.g. Injection qty piston fail, servo oil pressure low, 'ID 1234')">
-  <div class="row" style="margin-top:8px"><button class="b" id="ago">Look up</button></div>
-  <div class="small" style="margin-top:6px">Searches the WECS-9520 failure tables (Operation 4002-x), abnormal-operation chapters (05xx) and the service letters.</div></div>
-  <div id="aout"></div>
-</section>
-
-<section id="t-lib" class="hidden"><div id="lib"></div></section>
-
-<section id="t-setup" class="hidden">
-  <div class="card">
-    <h3 style="margin-top:0">Load data packs</h3>
-    <div class="drop" id="drop">Choose the <b>FD-ME-*.zip</b> pack files (you can select several at once).<br><br><input type="file" id="file" accept=".zip" multiple></div>
-    <div class="prog" style="margin-top:10px"><i id="pbar"></i></div>
-    <div class="small" id="pmsg" style="margin-top:6px">No pack loaded yet.</div>
-  </div>
-  <div class="card"><h3 style="margin-top:0">Loaded documents</h3><div id="docs" class="small">—</div>
-  <div class="row" style="margin-top:8px"><button class="g" id="persist">Keep data permanently on this device</button><button class="g" id="wipe">Delete all loaded data</button></div>
-  <div class="small" id="pst" style="margin-top:6px"></div></div>
-  <div class="card small">Install: in Chrome (Android/Windows) use menu → <b>Install app</b>; on iPhone Safari use Share → <b>Add to Home Screen</b>. After the packs are loaded the app works with no internet.<br><span id="swst"></span></div>
-</section>
-</main>
-
 <div id="viewer">
-  <div class="bar">
-    <button class="g" id="vx">✕</button>
-    <div class="ttl" id="vt"></div>
-    <button class="g" id="vprev">◀</button><button class="g" id="vnext">▶</button>
-    <button class="g" id="vzo">－</button><button class="g" id="vzi">＋</button>
-    <button class="g" id="vtx">Text</button>
-  </div>
+  <div class="bar"><button id="vx" aria-label="Close">✕</button><div class="ttl" id="vt"></div>
+  <button id="vprev">◀</button><button id="vnext">▶</button><button id="vzo">－</button><button id="vzi">＋</button><button id="vtx">Aa</button></div>
   <div class="pane" id="vp"><img id="vimg" alt=""><pre id="vtext" class="hidden"></pre></div>
 </div>
-
 <script src="jszip.min.js"></script>
 <script>
 "use strict";
-/* ---------------- storage (IndexedDB) ---------------- */
+/* ================= storage (IndexedDB) ================= */
 const DBN="fdme", DBV=1;
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,DBV);r.onupgradeneeded=()=>{const d=r.result;
   ["docs","pages","imgs","kv"].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s)});};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
@@ -265,29 +291,6 @@ function checks(r,E,all){
   if(r.lines.fromOcr) c.push(["warn","Read from drawing text (OCR) – confirm the value on the page image"]);
   return c;
 }
-function esc(s){return (s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
-function hl(s,E){let h=esc(s); [...E.terms.keys()].filter(t=>t.length>1).sort((a,b)=>b.length-a.length).forEach(t=>{const rx=new RegExp("("+t.replace(/[.*+?^${}()|[\]\\\/]/g,"\\$&")+")","gi"); h=h.replace(rx,"<mark>$1</mark>")}); return h}
-function refLabel(p){const d=DOCS[p.doc]; return `${d?d.short:p.doc} · ${p.ref||"—"} · PDF page ${p.p}`}
-
-async function renderResults(q,R,el,kind){
-  if(!PAGES.length){el.innerHTML=`<div class="card notfound">No documents loaded yet. Open the <b>Data pack</b> tab and load the pack files.</div>`;return;}
-  const res=R.res;
-  const dp=kind==="ask"? await renderDrawPanel(q,el):"";
-  if(!res.length || res[0].cov<.34){ el.innerHTML=dp+`<div class="card notfound"><b>Not found in the Front Duke documents.</b><div class="small">None of the loaded pages contains enough of your key words. Try other words (e.g. the manual section number like 5564, or the part name), or check the Library tab to see which documents are loaded.</div></div>`; return; }
-  res.forEach(r=>r.lines=bestLines(r.p,R.E));
-  const html=res.map((r,k)=>{const C=checks(r,R.E,res);
-    return `<div class="card res ${k===0?'ans':''}"><h3>${k===0?'Best match: ':''}<span class="ref">${esc(refLabel(r.p))}</span></h3>
-    <div class="small">${esc(r.p.title||"")}${r.dups&&r.dups.length?` · same page repeated at PDF page ${r.dups.join(", ")}`:""}</div>
-    <div class="lines">${hl(r.lines.txt,R.E)}</div>
-    <div>${C.map(([t,m])=>`<span class="tag t-${t}">${esc(m)}</span>`).join("")}</div>
-    <div class="row" style="margin-top:6px"><button class="g" onclick="openPage('${r.p.doc}',${r.p.p})">Open page</button></div></div>`}).join("");
-  const tv=tableHits(q);
-  const tvHtml=tv.length?`<div class="card ans"><h3 style="margin:0 0 6px">Verified values from the manual</h3><div class="small">Each value matched word for word on its page during the build${tv.some(r=>r.check)?"; drawing values were read from the page image":""}. Tap a row to open the page.</div><table class="tv">${tv.map(r=>`<tr onclick="openRef('${r.doc}','${r.ref}')" style="cursor:pointer"><td>${hl(r.item,R.E)}<div class="small">${esc(r.group)}</div></td><td><b>${esc(r.value)}</b>${r.note?`<div class="small">${esc(r.note)}</div>`:""}${r.check?`<div><span class="tag t-warn">${esc(r.check)}</span></div>`:""}</td><td class="small">${esc((DOCS[r.doc]?.short)||r.doc)} ${esc(r.ref)}</td></tr>`).join("")}</table></div>`:"";
-  el.innerHTML=dp+tvHtml+`<div class="small" style="margin:0 2px 8px">${res.length} pages ranked by relevance for “${esc(q)}”. Lines are copied word for word from the page.</div>`+html;
-  LAST={q,R};
-}
-let LAST=null;
-
 function tableHits(q){
   if(!TV.length) return []; const E=expand(q); const want=E.base.filter(t=>!["torque","tightening","nm","value","values","what","much"].includes(t));
   if(!/torque|nm|tighten|clearance|pressure|bar|angle|value|limit|max|min|tension/.test(norm(q))) return [];
@@ -349,7 +352,6 @@ async function renderDrawPanel(q,el){
   return `<div class="card ans dset"><h3 style="margin:0">${mode==="draw"?"Drawings":"Spare parts – drawings &amp; parts lists"}</h3><div class="small">In order: Maintenance Manual → Code Book → Hyundai Final Drawings. Scroll down. Tap a page to zoom.</div>`+
    G.map(g=>`<h4>${esc(g.title)}</h4>${g.note?`<span class="tag t-ok">${esc(g.note)}</span>`:""}`+g.pgs.map(p=>`<div class="dpg"><div class="cap"><b>${esc(refLabel(p))}</b>${p.title?" — "+esc(p.title.slice(0,90)):""}</div><img id="${id}_${p.doc}_${p.p}" alt="loading…" onclick="openPage('${p.doc}',${p.p})"></div>`).join("")).join("")+`</div>`;
 }
-/* ---------------- Ask Claude prompt ---------------- */
 function claudePrompt(q,R){
   const res=R.res.slice(0,8); res.forEach(r=>r.lines=r.lines||bestLines(r.p,R.E));
   const ctx=res.map((r,k)=>`[S${k+1}] ${refLabel(r.p)} — ${r.p.title||""}\n"""\n${((r.p.text||"").trim().length>40?r.p.text:(r.p.text+"\n"+r.p.ocr)).slice(0,3500)}\n"""`).join("\n\n");
@@ -371,124 +373,444 @@ SOURCE PASSAGES
 ${ctx}${tctx}`;
 }
 
-/* ---------------- page viewer ---------------- */
-let VIEW={doc:null,p:0,z:1,txt:false}; let objURL=null;
-async function openPage(doc,p){
+
+
+/* ================= helpers ================= */
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function hl(s,E){let h=esc(s); if(!E) return h; [...E.terms.keys()].filter(t=>t.length>1).sort((a,b)=>b.length-a.length).forEach(t=>{const rx=new RegExp("("+t.replace(/[.*+?^${}()|[\]\\\/]/g,"\\$&")+")","gi"); h=h.replace(rx,"<mark>$1</mark>")}); return h}
+const DOCNAME={MM:"Manual",CB:"Code Book",FD:"Hyundai",OM:"Op & Data",FA:"Fitting & Acc",SLF:"Service Letter",SL2:"Service Letter",SL3:"Service Letter",DD:"Dock spec",BMS:"AutoChief"};
+const badge=d=>`<span class="doc d-${esc(d)}">${esc(DOCNAME[d]||d)}</span>`;
+function refLabel(p){const d=DOCS[p.doc]; return `${d?d.short:p.doc} · ${p.ref||"—"} · PDF page ${p.p}`}
+const pgBtn=(doc,p,label)=>`<button class="btn ghost sm" onclick="openPage('${doc}',${p})">${esc(label||"Open page")}</button>`;
+/* reflow manual text into readable paragraphs – words unchanged */
+function reflow(text,E){
+  const L=(text||"").split("\n").map(l=>l.trim()).filter(Boolean); const out=[]; let cur=null;
+  const start=/^(⇒|D\s|\d+\)|[a-z]\)|Note:|Remark:|Attention|WARNING|CAUTION|DANGER|Injury|Important|\d+(\.\d+)*\s{1,}[A-Z]|[A-Z]{2}\d{4}[A-Z]?\s|Level switch\s{2,})/;
+  L.forEach(l=>{ if(!cur||start.test(l)){ if(cur) out.push(cur); cur=l; } else cur+=" "+l; }); if(cur) out.push(cur);
+  return out.map(s=>{s=s.replace(/(\w)- (\w)/g,"$1$2"); const w=/^(WARNING|CAUTION|DANGER|Injury|Attention)/.test(s); const st=/^(⇒|D\s|\d+\)|[a-z]\))/.test(s);
+    return `<p class="para${w?" warn":""}${st?" step":""}">${hl(s.replace(/^D\s+/,"• "),E)}</p>`}).join("");
+}
+function toast(m){const t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;left:50%;bottom:140px;transform:translateX(-50%);background:#0d2b52;color:#fff;padding:10px 16px;border-radius:14px;z-index:80;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)";document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+
+/* ================= data load ================= */
+let KB=null, TV=[], JOBS=[], JST={}, COMP=[];
+async function loadAll(){
+  DOCS={}; (await getAll("docs")).forEach(d=>DOCS[d.id]=d);
+  PAGES=[]; for(const k of await allKeys("pages")){(await get("pages",k)).forEach(p=>{p.doc=k; PAGES.push(p)});}
+  buildIndex();
+  KB=(await get("kv","kb"))||null; TV=(await get("kv","tables"))||[]; JOBS=(await get("kv","jobs"))||[]; JST=(await get("kv","jobstatus"))||{};
+  if(KB){ KB.alarms.forEach(a=>a._n=norm(a.tag+" "+a.title+" "+a.rows.map(r=>[r.media,r.desc,r.note,r.signal].join(" ")).join(" "))); KB.wecs.forEach((w,i)=>{w.i=i; w._n=norm(w.text+" "+w.cases.map(c=>c.cause).join(" "))}); KB.parts.forEach(p=>p._n=norm(p.en+" "+p.cx)); }
+  buildComp();
+}
+function buildComp(){ // section index for "which component is meant"
+  COMP=[]; const seen=new Set();
+  PAGES.forEach(p=>{ if(!["MM","CB","OM"].includes(p.doc)) return; const s=(p.ref||"").split(" ")[0]; if(!/^\d{4}-\d/.test(s)) return; const k=p.doc+s; if(seen.has(k)) return; seen.add(k);
+    COMP.push({doc:p.doc,sec:s,code4:s.slice(0,4),title:p.title||"",_t:norm(p.title||""),first:p.p}); });
+  if(KB) Object.entries(KB.precautions).forEach(([s,v])=>{const c=COMP.find(x=>x.doc==="MM"&&x.sec===s); if(c){c.title=v.title;c._t=norm(v.title)}});
+}
+
+/* ================= question understanding ================= */
+const FILLER=new Set(("a an the of to for in on at by is are was be what whats which how do does with and or from this that it as me my i we our can should when where why tell show give about "+
+ "need needed required require please all list engine me m/e engines any every there their its into").split(" "));
+const INTENTW=/^(torque|torques|nm|tighten|tightening|tightened|value|values|precaution|precautions|safety|safeties|safe|warning|warnings|hazard|hazards|before|opening|open|removing|remove|removal|dismantling|dismantle|overhaul|overhauling|lifting|working|work|part|parts|no|nos|number|numbers|code|codes|spare|spares|kit|kits|drawing|drawings|drg|dwg|diagram|picture|sketch|alarm|alarms|alm|id|available|used|use|purpose|function|item|items)$/;
+function prep(q){ return norm(q).replace(/\bmain\s+engine\b/g," ").replace(/\bh\.?\s?p\.?\b/g,"hp").replace(/\bhigh\s+pressure\b/g,"hp").replace(/\bf\.\s?o\.?\b|\bf\/o\b|\bfo\b/g,"fuel").replace(/\bl\.\s?o\.?\b|\bl\/o\b/g,"lubricating oil")
+  .replace(/\bo[\s-]?rings?\b|\borings?\b/g,"o-ring").replace(/\bleak[\s-]?off\b|\bleakoff\b/g,"leakage").replace(/\bm\/e\b|\bme\b/g," ").replace(/\bt\/c\b/g,"turbocharger") }
+function topicTokens(q){ return toks(prep(q)).filter(t=>!FILLER.has(t)&&!INTENTW.test(t)) }
+const ITEMS={"o-ring":["o-ring"],"gasket":["gasket"],"seal":["seal","sealing","lip seal","o-ring"],"screw":["screw","bolt"],"bolt":["bolt","screw"],"nut":["nut"],"spring":["spring"],"pin":["pin"],"washer":["washer"],"bush":["bush"],"hose":["hose"],"plug":["plug"],"stud":["stud"],"shim":["shim"],"packing":["packing"],"circlip":["circlip"],"key":["key"]};
+const INTENT_RX={
+  partsCx:/\b(cx|vf)\s?\d{5}\b/,
+  torque:/\b(torque|torques|nm|tighten|tightening|tightened)\b/,
+  prec:/\b(precautions?|safety|safeties|warnings?|hazards?)\b|\bbefore\s+(opening|open|removing|remove|dismantl\w*|overhaul\w*|lifting|working|work|starting|start)/,
+  alarm:/\b(alarms?|alm|slow[\s-]?down|shut[\s-]?down|sld|shd|trip|failure|id\s?\d+)\b/,
+  tag:/\b([a-z]{2})\s?(\d{4})[a-z]?\b/,
+  parts:/\b(part\s?nos?|part\s?numbers?|part\s?no|code\s?nos?|o-ring|gaskets?|seals?|spares?|spare\s?parts|kits?)\b/,
+};
+function intent(q){ const n=prep(q);
+  if(INTENT_RX.partsCx.test(n)) return "parts";
+  if(INTENT_RX.torque.test(n)) return "torque";
+  if(INTENT_RX.prec.test(n)) return "prec";
+  const tg=n.match(INTENT_RX.tag); if(INTENT_RX.alarm.test(n)||(tg&&KB&&KB.alarms.some(a=>a.tag.toLowerCase()===tg[1]+tg[2]))) return "alarm";
+  if(/\b(low|high|fail|failed|failure|abnormal|too high|too low)\b/.test(n)&&KB){ const tt=topicTokens(q).filter(t=>!/^(low|high|fail|failed|failure|abnormal|too)$/.test(t)); if(tt.length&&KB.alarms.some(a=>tt.every(t=>a._n.includes(t)))) return "alarm"; }
+  if(INTENT_RX.parts.test(n)) return "parts";
+  if(DRAWRX.test(n)) return "draw";
+  if(/\b(clearances?|wear limit|limits?|max\.?|min\.?|gap|play|deflection|pre-?tension|tension|pressure setting|setting value)\b/.test(n)&&tableHits(q).length) return "values";
+  if(/\b(what is|what's|whats|what are|used for|use of|purpose|function of|how does|how do|explain|describe|working principle|why do|why does)\b/.test(n)) return "explain";
+  return "general"; }
+/* which component? – ranks manual sections by how many topic words their title holds */
+function satisfies(text,t){ if(text.includes(t)) return true; return (SYN[t]||[]).some(x=>!/^\d{4}/.test(x)&&text.includes(norm(x))); }
+function resolveComp(q,docs,extraStop){
+  const tt=topicTokens(q).filter(t=>!(extraStop||new Set()).has(t)); if(!tt.length) return {tt,list:[]};
+  const codes=new Set(); tt.forEach(t=>(SYN[t]||[]).forEach(x=>{if(/^\d{4}/.test(x))codes.add(x)}));
+  const pq=prep(q); Object.keys(SYN).forEach(k=>{if(k.includes(" ")&&pq.includes(k))SYN[k].forEach(x=>{if(/^\d{4}/.test(x))codes.add(x)})});
+  const list=COMP.filter(c=>docs.includes(c.doc)).map(c=>{ let s=tt.filter(t=>satisfies(c._t,t)).length; if([...codes].some(k=>c.sec.startsWith(k))) s+=1.5; return {c,s:s/tt.length,raw:s}; })
+    .filter(x=>x.raw>0).sort((a,b)=>b.s-a.s||a.c.sec.localeCompare(b.c.sec));
+  return {tt,list}; }
+
+/* ================= router & back button ================= */
+let CUR={view:"home",params:{}};
+function go(view,params={},replace=false){const st={view,params}; if(replace) history.replaceState(st,""); else history.pushState(st,""); show(st);}
+window.addEventListener("popstate",e=>show(e.state||{view:"home",params:{}}));
+const ASKVIEWS=new Set(["home","ask","alarm","wecs"]);
+function show(st){ CUR=st; const v=st.view;
+  document.getElementById("viewer").style.display=v==="page"?"flex":"none";
+  if(v==="page"){ renderPage(st.params); return; }
+  document.getElementById("hb").classList.toggle("hidden",v==="home");
+  document.querySelectorAll("#bn button").forEach(b=>b.classList.toggle("on",b.dataset.v===({ask:"home",alarm:"alarms",wecs:"alarms"}[v]||v)));
+  document.getElementById("askbar").classList.toggle("hidden",!ASKVIEWS.has(v));
+  const m=document.getElementById("main"); m.innerHTML=""; window.scrollTo(0,0);
+  ({home:vHome,ask:vAsk,alarm:vAlarm,wecs:vWecs,alarms:vAlarms,jobs:vJobs,values:vValues,library:vLibrary,packs:vPacks}[v]||vHome)(m,st.params||{});
+}
+function screen(m,html){ m.innerHTML=`<div class="screen">${html}</div>`; fillImgs(m); }
+function ask(q){ q=(q||"").trim(); if(!q) return; document.getElementById("q").value=""; document.getElementById("q").blur(); go("ask",{q}); }
+function needData(m){ if(PAGES.length) return false; screen(m,`<div class="card"><h3>Load your manuals first</h3><p class="small">Open <b>Packs</b> and choose the FD-ME-*.zip files from this device. After that everything works offline.</p><button class="btn gold" onclick="go('packs')">Open Packs</button></div>`); return true; }
+
+/* ================= home ================= */
+function vHome(m){
+  const h=new Date().getHours(); const g=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+  const np=PAGES.length, na=KB?KB.alarms.length:0, nparts=KB?KB.parts.length:0;
+  const S=(t,i,c)=>`<button class="chip ${c||""}" onclick="ask(${esc(JSON.stringify(t))})">${esc(i||t)}</button>`;
+  screen(m,`<div class="hero"><h2>${g}, Chief</h2><p>Ask me anything about Front Duke's main engine. I answer only from your ship's manuals and show the page I used.</p>
+   <div class="stats"><div class="stat"><b>${np.toLocaleString()}</b>pages</div><div class="stat"><b>${nparts.toLocaleString()}</b>parts</div><div class="stat"><b>${na}</b>alarms</div><div class="stat"><b>${Object.keys(DOCS).length}</b>documents</div></div></div>
+   ${np?"":`<div class="card" style="margin-top:12px"><b>No manuals loaded on this device yet.</b><div class="small">Open Packs and load the FD-ME-*.zip files.</div><div style="margin-top:8px"><button class="btn gold" onclick="go('packs')">Open Packs</button></div></div>`}
+   <div class="sect">Try asking</div><div class="chips">
+   ${S("Leak off alarms")}${S("Precautions before opening the ICU")}${S("Part number of O-rings in cylinder liner")}${S("Torque for ME F.O high pressure pipe")}${S("Fuel rail drawing")}${S("What is the VCU used for")}${S("Spares required to overhaul ICU")}${S("Oil mist detector alarm")}
+   </div>
+   <div class="sect">Quick access</div><div class="tiles">
+    <button class="tile" onclick="go('alarms')"><div class="ic" style="background:var(--al)">⚠</div><b>Alarms</b><span>Settings, cause & action</span></button>
+    <button class="tile" onclick="go('jobs')"><div class="ic" style="background:#0f766e">⚓</div><b>Dry dock jobs</b><span>${JOBS.length} main engine jobs</span></button>
+    <button class="tile" onclick="go('values')"><div class="ic" style="background:var(--mm)">⟳</div><b>Torques & clearances</b><span>${TV.length} verified values</span></button>
+    <button class="tile" onclick="go('library')"><div class="ic" style="background:var(--fd)">▤</div><b>Library</b><span>All manuals & drawings</span></button>
+   </div>`);
+}
+
+/* ================= ask: answer screen ================= */
+function vAsk(m,{q,pick}){
+  if(needData(m)) return;
+  m.innerHTML=`<div class="screen"><div class="qb"><div>${esc(q)}</div></div><div class="ab"><div class="av">FD</div><div class="body"><div class="say thinking"><i></i><i></i><i></i></div></div></div></div>`;
+  setTimeout(()=>{ let html; try{ html=answer(q,pick); }catch(e){ html=`<div class="card t-bad">Error: ${esc(e.message)}</div>`; console.error(e); }
+    const b=m.querySelector(".body"); if(!b) return; b.innerHTML=html+askOnlineBtn(q); fillImgs(m); },280);
+}
+function askOnlineBtn(q){ return `<div class="row" style="margin:6px 0 4px"><button class="btn ghost sm" onclick="askOnline(${esc(JSON.stringify(q))})">Ask online ↗</button><span class="small">needs internet</span></div>`; }
+function answer(q,pick){
+  const it=intent(q);
+  if(it==="alarm") return ansAlarm(q);
+  if(it==="parts") return ansParts(q,pick);
+  if(it==="prec") return ansPrec(q,pick);
+  if(it==="torque") return ansTorque(q,pick);
+  if(it==="draw") return ansDraw(q);
+  if(it==="explain") return ansExplain(q);
+  if(it==="values") return `<div class="say"><p>Here are the verified values from the manual, then the pages they come from:</p></div>`+tvCard(tableHits(q),expand(q))+`<details class="src"><summary>＋ Manual pages</summary>${ansGeneral(q," ")}</details>`;
+  return ansGeneral(q);
+}
+const choiceBtn=(q,key,label,sub,all)=>`<button class="choice${all?" all":""}" onclick='go("ask",{q:${esc(JSON.stringify(q))},pick:${esc(JSON.stringify(key))}})'>${esc(label)}${sub?`<small>${esc(sub)}</small>`:""}</button>`;
+
+/* ---------- general (manual search, presented as an answer) ---------- */
+function srcCard(r,E,all,first){ const C=checks(r,E,all); const p=r.p;
+  return `<div class="card"><div class="row" style="gap:6px">${badge(p.doc)}<b style="font-size:14px">${esc((p.title||"").split(" – ")[0].slice(0,80))}</b></div>
+  <div class="ref" style="margin-top:2px">${esc(refLabel(p))}${r.dups&&r.dups.length?" · repeated at p."+r.dups.join(", "):""}</div>
+  <div class="lines">${reflow(r.lines.txt,E)}</div>
+  <div class="checks">${C.map(([t,mm])=>`<span class="tag t-${t}">${t==="ok"?"✓":"!"} ${esc(mm.replace(/^Check \d: /,""))}</span>`).join("")}</div>
+  <div class="row" style="margin-top:8px">${pgBtn(p.doc,p.p)}</div></div>`; }
+function ansGeneral(q,lead){
+  const R=search(q,{}); const res=R.res;
+  const tv=tableHits(q);
+  if(!res.length||res[0].cov<.34) return `<div class="say"><p><b>I couldn't find this in Front Duke's documents.</b></p><p class="small">None of the loaded pages has enough of your key words. Try the part name or manual section number (e.g. 5564), or ask online.</p></div>`;
+  res.forEach(r=>r.lines=bestLines(r.p,R.E));
+  const top=res.slice(0,3), more=res.slice(3);
+  return `${lead||`<div class="say"><p>Here is what your manuals say, most relevant first. Each extract is copied word for word from the page.</p></div>`}
+   ${tvCard(tv,R.E)}${top.map(r=>srcCard(r,R.E,res)).join("")}
+   ${more.length?`<details class="src"><summary>＋ ${more.length} more sources</summary>${more.map(r=>srcCard(r,R.E,res)).join("")}</details>`:""}`;
+}
+function tvCard(tv,E){ if(!tv.length) return "";
+  return `<div class="card" style="border-left:4px solid var(--gold)"><h3>Verified values</h3><div class="small">Each value was matched word for word on its manual page. Tap a row to see the page.</div>
+   <table class="tv">${tv.map(r=>`<tr onclick="openRef('${r.doc}','${esc(r.ref)}')"><td>${hl(r.item,E)}<div class="small">${esc(r.group)}</div></td><td><b>${esc(r.value)}</b>${r.note?`<div class="small">${esc(r.note)}</div>`:""}${r.check?`<div><span class="tag t-warn">${esc(r.check)}</span></div>`:""}</td><td class="small">${esc(r.ref)}</td></tr>`).join("")}</table></div>`; }
+
+/* ---------- alarms ---------- */
+const TCWARN=new Set(["PT2611","PS2611","TE2601","TE2621","ST5201"]);
+function fnBadges(a){ const f=new Set(); a.rows.forEach(r=>{ if(r.vals) r.vals.forEach(v=>f.add({Alarm:"ALM","Slow down":"SLD","Shut down":"SHD"}[v.fn])); else if(/ALM|SLD|SHD/.test(r.fn)) r.fn.split(/\+|\s/).forEach(x=>{if(/^(ALM|SLD|SHD)$/.test(x))f.add(x)}); else if(r.fn==="SHUTDOWN") f.add("SHD"); else if(r.fn==="SLOWDOWN") f.add("SLD"); });
+  return ["ALM","SLD","SHD"].filter(x=>f.has(x)).map(x=>`<span class="fn fn-${x}">${x}</span>`).join(" "); }
+function alarmScore(a,tt){ let s=0; tt.forEach(t=>{ if(a._n.includes(t)) s++; else if(t.length>4&&a._n.includes(t.slice(0,t.length-1))) s+=.8; else if((SYN[t]||[]).some(x=>!/^\d{4}/.test(x)&&a._n.includes(norm(x)))) s+=.7; }); return s; }
+function ansAlarm(q){
+  if(!KB) return `<div class="say">Load the knowledge pack <b>FD-ME-KB.zip</b> (Packs) to use alarm answers.</div>`+ansGeneral(q);
+  const n=prep(q);
+  const idm=n.match(/\bid\s?(\d+(?:\.\d+)?)\b/);
+  if(idm){ const W=KB.wecs.filter(w=>w.id===idm[1]||w.id.startsWith(idm[1]+" ")); if(W.length) return `<div class="say"><p>WECS-9520 failure <b>ID ${esc(idm[1])}</b>:</p></div><div class="card">${W.map(wecsItem).join("")}</div>`; }
+  const tg=n.match(INTENT_RX.tag); if(tg){ const a=KB.alarms.find(x=>x.tag.toLowerCase()===tg[1]+tg[2]); if(a) return alarmDetail(a,true); }
+  const tt=topicTokens(q).filter(t=>!/^(alarm|alarms|alm|connected|where|all|trip|come|comes|coming|happen|happens)$/.test(t));
+  if(!tt.length) return `<div class="say"><p>Which alarm? For example "leakage alarm", "main bearing oil pressure", "LS3426" or "ID 26". Or open the full list.</p></div><button class="btn gold" onclick="go('alarms')">Show all alarms</button>`;
+  const need=Math.max(1,tt.length*.75);
+  const A=KB.alarms.map(a=>[alarmScore(a,tt),a]).filter(x=>x[0]>=need).sort((x,y)=>y[0]-x[0]||x[1].tag.localeCompare(y[1].tag)).map(x=>x[1]);
+  const W=KB.wecs.map(w=>[tt.filter(t=>w._n.includes(t)||(t.length>4&&w._n.includes(t.slice(0,-1)))).length,w]).filter(x=>x[0]>=need).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);
+  if(!A.length&&!W.length) return `<div class="say"><p>I found no alarm matching “${esc(tt.join(" "))}” in the alarm lists. Here is what the manuals say instead:</p></div>`+ansGeneral(q," ");
+  const word=tt.join(" ");
+  return `<div class="say"><p>Front Duke has <b>${A.length} ${esc(word)} alarm${A.length===1?"":"s"}</b>${W.length?` and <b>${W.length} WECS-9520 failure message${W.length===1?"":"s"}</b>`:""}. Tap one to see where it is, why it happens and what to do.</p></div>
+   ${A.length?`<div class="card"><h4 style="margin-top:0">Sensors & switches</h4>${A.map(alarmItem).join("")}</div>`:""}
+   ${W.length?`<div class="card"><h4 style="margin-top:0">WECS-9520 failure messages</h4>${W.map(wecsItem).join("")}</div>`:""}`;
+}
+function hhiRow(a){ return a.rows.find(r=>r.src.startsWith("Hyundai")); }
+function settingText(a){ const h=hhiRow(a); if(h&&h.vals&&h.vals.length) return h.vals.map(v=>`${v.fn} ${[v.low!=="-"?v.low:"",v.high!=="-"?v.high:""].filter(Boolean).join(" / ")}`).join(" · ");
+  const g=a.rows.filter(r=>r.src.startsWith("WinGD")).map(r=>`${r.fn} ${r.type} ${r.set}`); return g.slice(0,2).join(" · "); }
+const DELETED={PT2046:"PT2046A deleted on Front Duke (Hyundai pressure transmitter list, revision 28.08.2015)"};
+const fdFitted=a=>a.rows.some(r=>!r.src.startsWith("WinGD"));
+const alarmItem=a=>`<div class="item" onclick="go('alarm',{tag:'${a.tag}'})"><div class="tg">${esc((hhiRow(a)||a.rows[0]).signal||a.tag)}</div><div class="tx"><b>${esc(a.title)}</b><div class="small">${fnBadges(a)} ${esc(settingText(a))}</div>${DELETED[a.tag]?`<span class="tag t-bad">Deleted on Front Duke</span>`:fdFitted(a)?"":`<span class="tag t-warn">Generic table only</span>`}</div><div class="chev">›</div></div>`;
+const wecsItem=w=>`<div class="item" onclick="go('wecs',{i:${w.i}})"><div class="tg">${w.id?"ID "+esc(w.id):"WECS"}</div><div class="tx"><b>${esc(w.text.replace(/\s*\(ID[^)]*\)/,""))}</b><div class="small">${esc(w.ref)} · ${w.cases.length} case${w.cases.length===1?"":"s"}</div></div><div class="chev">›</div></div>`;
+function vAlarm(m,{tag}){ if(needData(m)) return; const a=KB&&KB.alarms.find(x=>x.tag===tag); screen(m,a?alarmDetail(a):`<div class="card">Alarm not found.</div>`); }
+function nums(s){return (String(s||"").match(/\d+(?:\.\d+)?/g)||[]).map(Number)}
+function alarmDetail(a,inline){
+  const h=hhiRow(a), gen=a.rows.filter(r=>r.src.startsWith("WinGD")), ac=a.rows.filter(r=>r.src.startsWith("AutoChief"));
+  let diff=false; if(h&&h.vals&&gen.length){ const hv=h.vals.filter(v=>v.fn==="Alarm").flatMap(v=>nums(v.low+" "+v.high)); const gv=gen.filter(r=>r.fn==="ALM").flatMap(r=>nums(r.set)); if(hv.length&&gv.length&&!hv.some(x=>gv.includes(x))) diff=true; }
+  let html=`${inline?`<div class="say"><p>Here is <b>${esc(a.tag)}</b>:</p></div>`:""}<div class="card" style="border-left:4px solid var(--al)"><div class="row"><span class="tg" style="font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:18px;color:var(--navy2)">${esc((h||a.rows[0]).signal||a.tag)}</span>${fnBadges(a)}</div><h3 style="margin-top:6px">${esc(a.title)}</h3>
+   ${diff?`<span class="tag t-warn">! Front Duke setting differs from the generic WinGD table – the Front Duke (Hyundai) value applies</span>`:""}
+   ${DELETED[a.tag]?`<div><span class="tag t-bad">✕ ${esc(DELETED[a.tag])}</span> ${pgBtn("FD",389,"See revision box")}</div>`:!fdFitted(a)?`<div><span class="tag t-warn">! Only in the generic WinGD table – not on Front Duke's Hyundai sensor or AutoChief lists. Check if fitted.</span></div>`:""}
+   ${TCWARN.has(a.tag)?`<div><span class="tag t-warn">! Front Duke has an ABB A200-L turbocharger; the generic table lists A100-L and MHI MET values – check the ABB manual (Fitting & Acc)</span></div>`:""}</div>`;
+  if(h){ html+=`<div class="card"><h4 style="margin-top:0">Front Duke setting ${badge("FD")}</h4>
+    <table class="tv"><tr><th>Function</th><th>Low</th><th>High</th><th>Delay</th></tr>${(h.vals||[]).map(v=>`<tr><td><b>${esc(v.fn)}</b></td><td>${esc(v.low)}</td><td>${esc(v.high)}</td><td>${esc(v.delay)}${/min/.test(v.delay)?"":" s"}</td></tr>`).join("")||`<tr><td colspan=4 class="small">${esc(h.fn)} – no alarm limit on this list</td></tr>`}</table>
+    <div class="small" style="margin-top:6px">${esc(h.desc)} · Qty ${esc(h.qty)} · Range ${esc(h.range)} · Dwg ${esc(h.dwg)}</div>${h.note?`<div><span class="tag t-warn">${esc(h.note)}</span></div>`:""}
+    <div class="ref" style="margin-top:4px">Hyundai Final Drawings · ${esc(h.ref)}</div><div class="row" style="margin-top:8px">${pgBtn("FD",h.page)}</div></div>`; }
+  if(ac.length) html+=`<div class="card"><h4 style="margin-top:0">Safety system – AutoChief ${badge("FD")}</h4>${ac.map(r=>`<div><span class="fn fn-${r.fn==="SHUTDOWN"?"SHD":"SLD"}">${r.fn==="SHUTDOWN"?"SHUT DOWN":"SLOW DOWN"}</span> No. ${esc(r.no)} · <b>${esc(r.override)}</b> · ${esc(r.location)}<div class="small">${esc(r.desc)} (${esc(r.signal)})</div></div>`).join("")}<div class="row" style="margin-top:8px">${pgBtn("FD",353)}</div></div>`;
+  if(gen.length) html+=`<div class="card"><h4 style="margin-top:0">Generic W-X82 table ${badge("OM")}</h4><table class="tv"><tr><th>Signal</th><th>Fn</th><th>Setting</th><th>Delay</th></tr>${gen.map(r=>`<tr><td>${esc(r.signal)}<div class="small">${esc(r.media)}</div></td><td>${esc(r.fn)} ${esc(r.type)}</td><td>${esc(r.set)}</td><td>${esc(r.delay)} s</td></tr>`).join("")}</table>
+    ${[...new Set(gen.map(r=>r.note).filter(Boolean))].map(nn=>`<div class="small" style="margin-top:4px">${esc(nn)}</div>`).join("")}<div class="ref" style="margin-top:4px">Operation & Data · 0250-2/A1</div><div class="row" style="margin-top:8px">${pgBtn("OM",gen[0].page)}</div></div>`;
+  // why & what to do
+  const G=(a.guides||[]).map(id=>KB.guides[id]).filter(Boolean), B=a.blocks||[], WW=(a.wecs||[]).map(i=>KB.wecs[i]);
+  if(G.length||B.length||WW.length){ html+=`<div class="sect">Why it happens & what to do</div>`;
+    G.forEach(g=>{ html+=`<div class="card"><h3>${esc(g.problem)}</h3>${g.warning?`<p class="para warn">${esc(g.warning)}</p>`:""}
+      ${(g.rows||[]).map(([c,p])=>`<div style="margin:8px 0"><div class="small" style="font-weight:700;color:var(--bad)">Possible cause</div><div>${esc(c)}</div><div class="small" style="font-weight:700;color:var(--ok);margin-top:4px">Procedure</div><div>${esc(p)}</div></div>`).join('<hr style="border:0;border-top:1px solid var(--line)">')}
+      ${g.causes?`<div class="small" style="font-weight:700;color:var(--bad)">Possible causes</div><ul>${g.causes.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:""}
+      ${g.steps?`<div class="small" style="font-weight:700;color:var(--ok)">Repair procedure</div><ol>${g.steps.map(c=>`<li>${esc(c)}</li>`).join("")}</ol>`:""}
+      <div class="ref">${badge(g.doc)} ${esc(g.ref)}</div><div class="row" style="margin-top:8px">${pgBtn(g.doc,g.page)}</div></div>`; });
+    B.forEach(b=>{ const hd=b.head.replace(/\s{2,}/g," "); const bt=b.text.split("\n"); if(bt.length&&bt[0].replace(/\s+/g," ").trim()===hd) bt.shift(); html+=`<div class="card"><h3>${esc(hd)}</h3>${reflow(bt.join("\n"))}<div class="ref">${badge("OM")} ${esc(b.ref)} · word for word from the manual</div><div class="row" style="margin-top:8px">${pgBtn("OM",b.page)}</div></div>`; });
+    if(WW.length) html+=`<div class="card"><h4 style="margin-top:0">Related WECS-9520 failure messages</h4>${WW.map(wecsItem).join("")}</div>`;
+  } else html+=`<div class="card small">The manuals give no specific cause/procedure for this signal. See the related sections below.</div>`;
+  if((a.links||[]).length) html+=`<div class="sect">Related manual sections</div><div class="card">${a.links.map(l=>`<div class="item" onclick="openPage('${l.doc}',${l.page})"><div>${badge(l.doc)}</div><div class="tx"><b>${esc(l.sec)}</b><div class="small">${esc(l.title)}</div></div><div class="chev">›</div></div>`).join("")}</div>`;
+  return html;
+}
+function vWecs(m,{i}){ if(needData(m)) return; const w=KB&&KB.wecs[i]; if(!w){screen(m,`<div class="card">Not found.</div>`);return;}
+  screen(m,`<div class="card" style="border-left:4px solid var(--al)"><div class="row"><span class="fn fn-ALM">WECS-9520</span>${w.id?`<b>ID ${esc(w.id)}</b>`:""}</div><h3 style="margin-top:6px">${esc(w.text)}</h3><div class="ref">${badge("OM")} ${esc(w.ref)}</div></div>
+   ${w.cases.map((c,k)=>`<div class="card"><h4 style="margin-top:0">Case ${k+1}${c.ind?` · ${esc(c.ind)}`:""}</h4>${c.ind?`<div class="small">FCM-20 No. | LED | Failure ID | Display</div>`:""}
+     <div class="small" style="font-weight:700;color:var(--bad);margin-top:8px">Why it happens</div><div>${esc(c.cause)}</div>
+     <div class="small" style="font-weight:700;color:var(--ok);margin-top:10px">What to do</div>${c.proc.map(s=>`<p class="para step">${esc(s.replace(/^⇒\s*/,"⇒ "))}</p>`).join("")}</div>`).join("")}
+   <div class="row">${pgBtn("OM",w.page,"Open manual page")}</div>`); }
+function vAlarms(m,{f}){
+  if(needData(m)) return; if(!KB){screen(m,`<div class="card">Load FD-ME-KB.zip in Packs.</div>`);return;}
+  screen(m,`<div class="card"><input class="f" id="af" placeholder="Filter: leakage, bearing, PT2001, ID 26…" value="${esc(f||"")}"></div><div id="al"></div>`);
+  const draw=()=>{ const v=norm(document.getElementById("af").value); const A=KB.alarms.filter(a=>!v||a._n.includes(v)), W=KB.wecs.filter(w=>!v||w._n.includes(v)||("id "+w.id).includes(v));
+    document.getElementById("al").innerHTML=`<div class="card"><h4 style="margin-top:0">Sensors & switches (${A.length})</h4>${A.map(alarmItem).join("")||'<div class="small">none</div>'}</div><div class="card"><h4 style="margin-top:0">WECS-9520 failure messages (${W.length})</h4>${W.map(wecsItem).join("")||'<div class="small">none</div>'}</div>`; };
+  document.getElementById("af").oninput=()=>{history.replaceState({view:"alarms",params:{f:document.getElementById("af").value}},"");draw()}; draw(); }
+
+/* ---------- parts ---------- */
+function ansParts(q,pick){
+  if(!KB) return ansGeneral(q);
+  const n=prep(q); const cm=n.match(/\b(cx|vf)\s?(\d{5})\b/);
+  if(cm){ const cx="CX"+cm[2]; const P=KB.parts.filter(p=>p.cx===cx), K=KB.parts.filter(p=>p.cx!==cx&&p.en.replace(/\s/g,"").toUpperCase().includes(cx));
+    if(!P.length) return `<div class="say"><p><b>${cx}</b> is not in the Code Book parts lists.</p></div>`+ansGeneral(cx," ");
+    return `<div class="say"><p><b>${cx}</b> is <b>${esc(P[0].en)}</b>.</p></div>${partsTable(P,true)}${K.length?`<div class="card"><h4 style="margin-top:0">Also included in</h4>${partsTable(K,true,true)}</div>`:""}${hyundaiBtns(P[0].stitle)}`; }
+  let itemKeys=Object.keys(ITEMS).filter(k=>new RegExp("(^|[^a-z-])"+k.replace("-","[- ]?")+"s?\\b").test(n)); if(itemKeys.includes("o-ring")) itemKeys=itemKeys.filter(k=>k!=="ring");
+  const stop=new Set(itemKeys.flatMap(k=>toks(k)).concat(["rings","ring"].filter(()=>itemKeys.includes("o-ring"))));
+  const {tt,list}=resolveComp(q,["CB"],stop);
+  if(!list.length) return ansGeneral(q);
+  const best=list[0].s; const secs=list.filter(x=>x.s>=best-1e-9).map(x=>x.c.sec);
+  let P=KB.parts.filter(p=>secs.includes(p.sec));
+  const wrx=w=>new RegExp("(^|[^a-z-])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"s?\\b");
+  const sel=itemKeys.length? P.filter(p=>itemKeys.some(k=>ITEMS[k].some(w=>wrx(w).test(p._n)))) : P;
+  const comp=list[0].c.title.split(" – ")[0];
+  if(itemKeys.length&&!sel.length) return `<div class="say"><p>The Code Book drawing for <b>${esc(comp)}</b> has no item named “${esc(itemKeys.join(", "))}”. Here is the full parts list:</p></div>${partsTable(P)}${drawBtns(secs)}`;
+  return `<div class="say"><p>${itemKeys.length?`<b>${sel.length} ${esc(itemKeys.join(" / ").replace("o-ring","O-ring"))}${sel.length===1?"":"s"}</b> on the`:`Parts list of the`} <b>${esc(comp)}</b> drawing${secs.length>1?"s":""} (Code Book ${esc(secs.join(", "))}):</p></div>
+   ${partsTable(sel)}${drawBtns(secs)}${hyundaiBtns(comp)}`;
+}
+function partsTable(P,showSec,compact){ return `<div class="card" style="${compact?"padding:0;box-shadow:none;border:0":""}"><table class="tv"><tr><th>Part no.</th><th>Name</th>${showSec?"<th>Drawing</th>":""}</tr>${P.map(p=>`<tr onclick="openPage('CB',${p.page})"><td class="cx">${esc(p.cx.replace(/^CX/,"CX "))}</td><td>${esc(p.en)}${p.kit?' <span class="tag t-ok">kit</span>':""}<div class="small">${esc(p.sec)}</div></td>${showSec?`<td class="small">${esc(p.stitle)}</td>`:""}</tr>`).join("")}</table>${compact?"":`<div class="ref" style="margin-top:6px">${badge("CB")} Code Book parts list · tap a row to open its page</div>`}</div>`; }
+function drawBtns(secs){ return `<div class="card"><h4 style="margin-top:0">Drawings</h4>${secs.map(s=>{const d=KB.parts.find(p=>p.sec===s); const lp=KB.parts.filter(p=>p.sec===s).map(p=>p.page); return d?`<div class="row" style="margin-bottom:6px"><button class="btn gold sm" onclick="openPage('CB',${d.drawing})">Open drawing ${esc(s)}</button><button class="btn ghost sm" onclick="openPage('CB',${Math.min(...lp)})">Parts list page</button><span class="small">${esc(d.stitle)}</span></div>`:""}).join("")}</div>`; }
+function hyundaiBtns(comp){ const R=search(comp,{filter:p=>p.doc==="FD"&&/^A24-(267372|257723|270833)/.test(p.ref||""),max:3}).res.filter(r=>r.cov>=.6);
+  return R.length?`<div class="card"><h4 style="margin-top:0">Supplied on board – Hyundai spare sheets ${badge("FD")}</h4><div class="small">Part no. and quantity supplied. Read the sheet to confirm it is the right item.</div><div class="row" style="margin-top:8px">${R.map(r=>pgBtn("FD",r.p.p,(/^A24-257723/.test(r.p.ref)?"Tools list ":"Spare sheet ")+r.p.ref.split(" ")[1])).join("")}</div></div>`:""; }
+
+/* ---------- precautions ---------- */
+function ansPrec(q,pick){
+  if(!KB) return ansGeneral(q);
+  const {list}=resolveComp(q,["MM"]);
+  if(!list.length) return `<div class="say"><p>Which component do you mean? For example “precautions before opening the ICU” or “before removing the exhaust valve”.</p></div>`;
+  const best=list[0].s; let cand=list.filter(x=>x.s>=best-1e-9).map(x=>x.c.sec).filter(s=>KB.precautions[s]);
+  if(!cand.length) return ansGeneral(q);
+  if(cand.length>1&&!pick) return `<div class="say"><p>The Maintenance Manual has ${cand.length} jobs for this. Which one are you doing?</p></div>${cand.map(s=>choiceBtn(q,s,KB.precautions[s].title,s)).join("")}${choiceBtn(q,"all","Show all answers","",true)}`;
+  if(pick&&pick!=="all") cand=[pick];
+  return `<div class="say"><p>Precautions and safety points from the Maintenance Manual${cand.length===1?` for <b>${esc(KB.precautions[cand[0]].title)}</b>`:""}, word for word:</p></div>`+cand.map(s=>precCard(s)).join("");
+}
+function precCard(s){ const v=KB.precautions[s]; const gen=v.general||"";
+  const notes=v.notes.filter(n=>!gen.includes(n.text.slice(0,60)));
+  return `<div class="card" style="border-left:4px solid var(--gold)"><h3>${esc(v.title)}</h3><div class="ref">${badge("MM")} ${esc(s)}</div>
+   ${gen?`<h4>General</h4><p>${esc(gen)}</p>`:""}
+   ${notes.length?`<h4>Warnings, remarks & checks</h4>${notes.map(n=>`<p class="para${/^(Attention|Warning|WARNING|Caution|CAUTION|Danger)/.test(n.text)?" warn":""}">${esc(n.text)} <a class="small" href="#" onclick="openPage('MM',${n.page});return false">p.${esc(n.ref.split(" p.")[1]||"")}</a></p>`).join("")}`:""}
+   ${v.tools.length?`<h4>Tools</h4><div>${v.tools.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>`:""}
+   <div class="row" style="margin-top:10px">${pgBtn("MM",v.first,"Open procedure")}</div></div>`; }
+
+/* ---------- torques with follow-up question ---------- */
+function rowText(r){return norm(r.item+" "+r.group+" "+(r.note||"")+" "+r.ref)}
+function ansTorque(q,pick){
+  const tt=topicTokens(q).filter(t=>!/^(securing|fixing|for|of)$/.test(t)||true);
+  const sc=r=>{const n=rowText(r); return tt.filter(t=>satisfies(n,t)||(t.length>4&&n.includes(t.slice(0,-1)))).length};
+  let rows=TV.filter(r=>/nm|bar|°|mm/i.test(r.value)&&!/^Clearances/.test(r.group)).map(r=>[sc(r),r]).filter(x=>x[0]>0);
+  if(!tt.length||!rows.length) return ansGeneral(q);
+  const mx=Math.max(...rows.map(x=>x[0])); rows=rows.filter(x=>x[0]===mx&&mx>=Math.min(tt.length,Math.max(1,Math.ceil(tt.length*.6)))).map(x=>x[1]);
+  if(!rows.length) return ansGeneral(q);
+  const groups=[]; rows.forEach(r=>{const k=r.ref.split(" ")[0]+"|"+r.group+(r.ref.startsWith("0352")?"":"|"+r.item.split(" – ")[0]); let g=groups.find(x=>x.k===k); if(!g){g={k,rows:[]};groups.push(g)} g.rows.push(r)});
+  if(groups.length>1&&!pick){ const names=groups.map(g=>g.rows[0].item); let cp=names[0]; names.forEach(x=>{while(cp&&!x.startsWith(cp))cp=cp.slice(0,-1)}); cp=cp.replace(/[\s–-]+\S*$/,"").trim(); const what=cp.split(" ").length>=2?cp:tt.join(" ");
+    return `<div class="say"><p>The manual gives ${groups.length} different values for <b>${esc(what)}</b>. Which one do you mean?</p></div>${groups.map((g,i)=>choiceBtn(q,String(i),g.rows[0].item.split(" – ")[0]+(g.rows.length>1?` (+${g.rows.length-1} more)`:""),`${g.rows[0].group} · ${g.rows[0].ref.split(" ")[0]}`)).join("")}${choiceBtn(q,"all","Show all answers","",true)}`; }
+  const sel=pick&&pick!=="all"?(groups[+pick]||groups[0]).rows:rows;
+  return `<div class="say"><p>${sel.length===1?`The tightening value is <b>${esc(sel[0].value)}</b>.`:`Here are the verified tightening values:`}</p></div>`+tvCard(sel,expand(q));
+}
+
+/* ---------- drawings ---------- */
+function ansDraw(q){ const G=drawingSets(q,"draw");
+  const panel=G.length?`<div class="card">${G.map(g=>`<h4 style="margin-top:6px">${esc(g.title)}</h4>${g.note?`<span class="tag t-ok">✓ ${esc(g.note)}</span>`:""}`+g.pgs.map(p=>`<div class="dpg"><div class="cap">${badge(p.doc)} <b>${esc(p.ref||"")}</b> · PDF p.${p.p}${p.title?" — "+esc(p.title.slice(0,70)):""}</div><img data-doc="${p.doc}" data-p="${p.p}" alt="loading…" onclick="openPage('${p.doc}',${p.p})"></div>`).join("")).join("")}</div>`:"";
+  return (G.length?`<div class="say"><p>Here are the drawings, in order: Maintenance Manual → Code Book (with part numbers) → Hyundai drawings. Scroll down and tap any page to zoom.</p></div>`:`<div class="say"><p>I found no drawing page for this. Here is what the manuals say:</p></div>`)+panel+(G.length?`<details class="src"><summary>＋ Text sources</summary>${ansGeneral(q," ")}</details>`:ansGeneral(q," ")); }
+async function fillImgs(root){ for(const im of root.querySelectorAll("img[data-doc]")){ if(im.dataset.done) continue; im.dataset.done=1; const b=await get("imgs",im.dataset.doc+"|"+im.dataset.p); if(b){ im.src=URL.createObjectURL(b); } else im.alt="Page image not loaded on this device"; } }
+
+/* ---------- explain: function sentences, word for word ---------- */
+const HDRJUNK=/Key to Fig|W-X82|Winterth|Wärtsilä Switzerland|^\s*\d{4}-\d\/A\d|^\s*20\d\d(-\d\d)?\s|^\s*Fig\.\s*\d|DATA SHOWN|\d{3}\.\d{3}\/\d\d|WCH\d|^\s*\d+\s{2,}[A-Z][a-z]/;
+function textLines(t){ // keeps the text column word for word; cuts off figure labels that sit to the right after a wide gap
+  const out=[]; (t||"").split("\n").forEach(l=>{ if(!l.trim()||HDRJUNK.test(l)) return; let x=l.replace(/\s+$/,""); const m=x.match(/^(\s*\S.*?\S)\s{6,}\S.*$/); if(m) x=m[1];
+    const tr=x.trim(); if(/(\.\s){4,}/.test(tr)) return; if(tr.length<4||/^[\s\dIVX.,]+$/.test(tr)||(tr.length<32&&tr===tr.toUpperCase()&&/[A-Z]{3}/.test(tr)&&!/^(CAUTION|WARNING|DANGER|NOTE)/.test(tr))) return; out.push(x); }); return out; }
+const CUE=/\b(controls?|controlled|is used|are used|used to|flows?|operates?|function|supplies|supply|opens?|closes?|moves?|keeps?|prevents?|monitors?|measures?|regulates?|adjusts?|releases?|actuates?|drives?|gives?|sends?|makes? sure|is installed|are installed|has the function|purpose)\b/;
+function ansExplain(q){
+  const tt=topicTokens(q).filter(t=>!/^(what|used|use|purpose|function|explain|describe|how|work|works|working|principle)$/.test(t)); if(!tt.length) return ansGeneral(q);
+  const phrases=new Set([tt.join(" ")]); tt.forEach(t=>(SYN[t]||[]).forEach(x=>{if(!/^\d{4}/.test(x)&&x.split(" ").length>1) phrases.add(norm(x))}));
+  const PH=[...phrases].sort((a,b)=>b.length-a.length);
+  const out=[];
+  PAGES.forEach(p=>{ if(!["OM","MM","FA"].includes(p.doc)) return; const n=p._n; if(!PH.some(ph=>new RegExp("(^|[^a-z0-9])"+ph.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(n))) return;
+    const tl=norm((p.title||"").split(" – ")[0]).trim(); const lines=textLines(p.text).filter(l=>norm(l).trim()!==tl);
+    const txt=lines.map(l=>l.trim()).join(" ").replace(/(\w)- (\w)/g,"$1$2").replace(/\s+/g," ");
+    txt.split(/(?<=[.!?])\s+(?=[A-Z(])|\s(?=D\s[A-Z])|\s(?=⇒)|\s(?=\d{1,2}\)\s)/).map(x=>x.replace(/^(D|⇒)\s+/,"")).forEach(sn=>{ const ns=norm(sn); if(sn.length<40||sn.length>420||!/^[A-Z]/.test(sn)||/Fig\.$|\($/.test(sn.trim())) return; { const w=sn.split(/\s+/); if(w.filter(x=>/^[A-Z]/.test(x)).length/w.length>.45) return; } const ph=PH.find(x=>new RegExp("(^|[^a-z0-9])"+x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"s?([^a-z0-9]|$)").test(ns)); if(!ph||!CUE.test(ns.split(ph).join(" "))) return;
+      let sc=(p.doc==="OM"?3:p.doc==="MM"?2:1)+(PH.indexOf(ph)===0?1:0)+((p._title||"").includes(PH[PH.length-1])?1.5:0)+(/\b(controls?|is used|used to|function|purpose|flows?)\b/.test(ns)?1.5:0)+(ns.indexOf(ph)<20?2:ns.indexOf(ph)<45?1:0)-(/^(Replace|Set|Torque|Connect|Do|Make|Remove|Open|Close|Cut|Use|Install|Loosen|Tighten|Apply|Fit|Insert|Lift|If|When|Before|After|Note)\b/.test(sn)?3:0);
+      out.push({sc,sn,p}); }); });
+  out.sort((a,b)=>b.sc-a.sc); const seen=new Set(), top=[]; for(const o of out){ const k=o.sn.slice(0,80); if(seen.has(k)) continue; seen.add(k); top.push(o); if(top.length>=5) break; }
+  if(!top.length&&!omGeneral(q,expand(q))) return ansGeneral(q);
+  const E=expand(q);
+  const secHtml=omGeneral(q,E);
+  if(secHtml) return secHtml+(top.length?`<details class="src"><summary>＋ Also mentioned in the manuals (${top.length})</summary><div class="card">${top.map(o=>`<div style="margin-bottom:12px"><p style="margin:0 0 4px">${hl(o.sn,E)}</p><div class="row">${badge(o.p.doc)}<span class="ref">${esc(o.p.ref||"")}</span>${pgBtn(o.p.doc,o.p.p)}</div></div>`).join("")}</div></details>`:"");
+  return `<div class="say"><p>Here is what the manuals say about <b>${esc(PH[0])}</b>, word for word:</p></div><div class="card">${top.map(o=>`<div style="margin-bottom:12px"><p style="margin:0 0 4px">${hl(o.sn,E)}</p><div class="row">${badge(o.p.doc)}<span class="ref">${esc(o.p.ref||"")} · ${esc((o.p.title||"").split(" – ")[0].slice(0,50))}</span>${pgBtn(o.p.doc,o.p.p)}</div></div>`).join("")}</div>
+   <details class="src"><summary>＋ More from the manuals</summary>${ansGeneral(q," ")}</details>`;
+}
+
+function omGeneral(q,E){
+  const {list}=resolveComp(q,["OM"],new Set(["what","used","use","purpose","function","explain","describe","how","work","works","working","principle"]));
+  const L0=list.filter(x=>x.s>=.99&&!/operation|fault|defective|unusual|cut out|prepare|problem|special procedure|shutdown/i.test(x.c.title.split(" – ")[0]+" "+(x.c.title.split(" – ")[1]||"")));
+  if(!L0.length) return "";
+  const c=L0[0].c; const pp=PAGES.filter(p=>p.doc==="OM"&&(p.ref||"").startsWith(c.sec)).sort((a,b)=>a.p-b.p).slice(0,2);
+  const L=pp.flatMap(p=>(p.text||"").split("\n").map(l=>({l,p})));
+  const i0=L.findIndex(x=>/^\s*1\.\s+General/.test(x.l)); if(i0<0) return "";
+  let i1=L.findIndex((x,i)=>i>i0&&/^\s*3\.\s+[A-Z]/.test(x.l)); if(i1<0) i1=Math.min(L.length,i0+60);
+  const keep=[]; L.slice(i0,i1).forEach(x=>textLines(x.l).forEach(l=>keep.push({l,p:x.p})));
+  if(keep.length<2) return "";
+  const txt=keep.map(x=>x.l).join("\n").replace(/^\s*1\.\s+General\s*$/m,"").replace(/^\s*(\d\.\d?)\s+(\w.*)$/gm,"$1 $2");
+  const pages=[...new Set(keep.map(x=>x.p.p))];
+  return `<div class="say"><p><b>${esc(c.title.split(" – ")[0])}</b> – from Operation & Data ${esc(c.sec)}, word for word:</p></div><div class="card" style="border-left:4px solid var(--gold)">${reflow(txt,E)}<div class="row" style="margin-top:6px">${badge("OM")}<span class="ref">${esc(c.sec)}</span>${pages.map(p=>pgBtn("OM",p,"Open page")).join("")}</div></div>`;
+}
+
+/* ---------- ask online ---------- */
+async function askOnline(q){ const R=search(q,{}); if(!R.res||!R.res.length){toast("Nothing found in the documents to send.");return;}
+  R.res.forEach(r=>r.lines=r.lines||bestLines(r.p,R.E)); const txt=claudePrompt(q,R);
+  try{await navigator.clipboard.writeText(txt);}catch(e){const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();}
+  toast("Question and manual passages copied. Paste them into the chat that opens."); setTimeout(()=>window.open("https://claude.ai/new","_blank"),600); }
+
+/* ================= page viewer (a screen of its own, so Back closes it) ================= */
+let VIEW={doc:null,p:0,z:1,txt:false}, objURL=null;
+function openPage(doc,p){ go("page",{doc,p}); }
+async function renderPage({doc,p}){
   VIEW.doc=doc; VIEW.p=p; const pg=PAGES.find(x=>x.doc===doc&&x.p===p);
-  document.getElementById("viewer").style.display="flex";
   document.getElementById("vt").textContent=pg?refLabel(pg)+(pg.title?" — "+pg.title:""):doc+" p."+p;
   const blob=await get("imgs",doc+"|"+p); const img=document.getElementById("vimg"), pre=document.getElementById("vtext");
   if(objURL){URL.revokeObjectURL(objURL);objURL=null}
-  if(blob){objURL=URL.createObjectURL(blob); img.src=objURL; img.classList.toggle("hidden",VIEW.txt); }
-  else { img.removeAttribute("src"); img.classList.add("hidden"); VIEW.txt=true; }
-  pre.textContent=pg?(pg.text+(pg.ocr?"\n\n— text recognised from the drawing (OCR) —\n"+pg.ocr:"")):"";
-  pre.classList.toggle("hidden",!VIEW.txt && !!blob);
-  applyZoom();
+  if(blob){objURL=URL.createObjectURL(blob); img.src=objURL; img.classList.toggle("hidden",VIEW.txt);} else {img.removeAttribute("src"); img.classList.add("hidden"); VIEW.txt=true;}
+  pre.textContent=pg?((pg.text||"")+(pg.ocr?"\n\n— text recognised from the drawing (OCR) —\n"+pg.ocr:"")):"";
+  pre.classList.toggle("hidden",!VIEW.txt&&!!blob); applyZoom(); document.getElementById("vp").scrollTo(0,0);
 }
-function applyZoom(){const img=document.getElementById("vimg"); const w=document.getElementById("vp").clientWidth; img.style.width=(w*VIEW.z)+"px";}
-function step(d){const list=PAGES.filter(x=>x.doc===VIEW.doc).map(x=>x.p).sort((a,b)=>a-b); const k=list.indexOf(VIEW.p)+d; if(k>=0&&k<list.length) openPage(VIEW.doc,list[k]);}
+function applyZoom(){const img=document.getElementById("vimg"); img.style.width=(document.getElementById("vp").clientWidth*VIEW.z)+"px";}
+function step(d){const list=PAGES.filter(x=>x.doc===VIEW.doc).map(x=>x.p).sort((a,b)=>a-b); const k=list.indexOf(VIEW.p)+d; if(k>=0&&k<list.length) go("page",{doc:VIEW.doc,p:list[k]},true);}
+function openRef(doc,ref){const code=ref.split(" ")[0]; const pgno=(ref.match(/p\.(\d+)\/\d+/)||[])[1];
+  const pg=PAGES.find(p=>p.doc===doc&&(p.ref||"").startsWith(code)&&(!pgno||(p.ref||"").includes("p."+pgno+"/")))||PAGES.find(p=>p.doc===doc&&(p.ref||"").startsWith(code));
+  if(pg) openPage(pg.doc,pg.p); else toast(ref+": this manual is not loaded on this device.");}
 
-/* ---------------- jobs ---------------- */
-let JOBS=[]; let JST={};
-async function renderJobs(){
-  JOBS=(await get("kv","jobs"))||[]; JST=(await get("kv","jobstatus"))||{};
-  const q=norm(document.getElementById("jq").value), f=document.getElementById("jf").value;
-  const el=document.getElementById("jobs");
-  if(!JOBS.length){el.innerHTML=`<div class="card small">Load the Docking 2026 pack (FD-ME-DD.zip) to see the main engine dry dock jobs.</div>`;return;}
+/* ================= dry dock jobs ================= */
+function vJobs(m,{f}){
+  if(!JOBS.length){screen(m,`<div class="card">Load the Docking 2026 pack (FD-ME-DD.zip) in Packs to see the main engine dry dock jobs.</div>`);return;}
   const cnt={}; JOBS.forEach(j=>{const s=(JST[j.no]||{}).s||"Pending"; cnt[s]=(cnt[s]||0)+1});
-  document.getElementById("jsum").textContent=`${JOBS.length} main engine jobs · `+Object.entries(cnt).map(([k,v])=>k+": "+v).join(" · ");
-  el.innerHTML=JOBS.filter(j=>(!q||norm(j.no+" "+j.title+" "+j.text).includes(q))&&(!f||((JST[j.no]||{}).s||"Pending")===f)).map(j=>{
-    const st=(JST[j.no]||{}).s||"Pending";
-    return `<div class="card job" onclick="toggleJob('${j.no}')"><div class="row" style="justify-content:space-between"><b>${esc(j.no)} ${esc(j.title)}</b><span class="st st-${st}">${st}</span></div>
-    <div class="small">${esc(j.meta||"")}</div><div id="jd-${j.no.replace('.','_')}" class="hidden" onclick="event.stopPropagation()"></div></div>`}).join("");
-}
-function toggleJob(no){
-  const el=document.getElementById("jd-"+no.replace(".","_")); if(!el.classList.contains("hidden")){el.classList.add("hidden");return;}
+  screen(m,`<div class="card"><h3>Dry dock 2026 – main engine</h3><div class="small">${JOBS.length} jobs · ${Object.entries(cnt).map(([k,v])=>k+" "+v).join(" · ")}</div>
+    <div class="row" style="margin-top:8px"><input class="f" id="jq" placeholder="Filter: 600.24, VCU, turbocharger…" style="flex:1" value="${esc(f||"")}"><button class="btn ghost sm" onclick="exportJobs()">Export CSV</button></div></div><div id="jl"></div>`);
+  const draw=()=>{const v=norm(document.getElementById("jq").value); document.getElementById("jl").innerHTML=JOBS.filter(j=>!v||norm(j.no+" "+j.title+" "+j.text).includes(v)).map(j=>{const st=(JST[j.no]||{}).s||"Pending";
+    return `<div class="card" onclick="toggleJob('${j.no}')" style="cursor:pointer"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(j.no)} ${esc(j.title)}</b><span class="st st-${st}">${st}</span></div><div class="small">${esc(j.meta||"")}</div><div id="jd-${j.no.replace(".","_")}" class="hidden" onclick="event.stopPropagation()"></div></div>`}).join("");};
+  document.getElementById("jq").oninput=()=>{history.replaceState({view:"jobs",params:{f:document.getElementById("jq").value}},"");draw()}; draw(); }
+function toggleJob(no){ const el=document.getElementById("jd-"+no.replace(".","_")); if(!el.classList.contains("hidden")){el.classList.add("hidden");return;}
   const j=JOBS.find(x=>x.no===no); const st=JST[no]||{};
-  const links=(j.related||[]).map(code=>{const pg=PAGES.find(p=>(p.ref||"").startsWith(code)); return pg?`<button class="g" style="margin:2px" onclick="openPage('${pg.doc}',${pg.p})">${esc(code)} ${esc((pg.title||"").slice(0,48))}</button>`:`<span class="tag t-warn">${esc(code)} – manual not loaded yet</span>`}).join("");
-  el.innerHTML=`<div class="lines">${esc(j.text)}</div>
-   <div class="small"><b>Manual procedures for this job</b> (links open the page):</div><div>${links||'<span class="small">—</span>'}</div>
-   <div class="row" style="margin-top:6px">${(j.pages||[]).map(p=>`<button class="g" onclick="openPage('DD',${p})">Spec page ${p}</button>`).join("")}</div>
-   <div class="row" style="margin-top:8px"><select id="js-${no}" style="max-width:180px">${["Pending","InProgress","Done","Deferred","NotApplicable"].map(s=>`<option ${s===(st.s||"Pending")?"selected":""}>${s}</option>`).join("")}</select>
-   <input type="text" id="jn-${no}" placeholder="Notes (readings, service engineer remarks…)" value="${esc(st.n||"")}"><button class="b" onclick="saveJob('${no}')">Save</button></div>
-   <div class="small">${st.t?("Last saved "+new Date(st.t).toLocaleString()):""}</div>`;
-  el.classList.remove("hidden");
-}
-async function saveJob(no){JST[no]={s:document.getElementById("js-"+no).value,n:document.getElementById("jn-"+no).value,t:Date.now()}; await put("kv","jobstatus",JST); renderJobs();}
+  const links=(j.related||[]).map(code=>{const pg=PAGES.find(p=>(p.ref||"").startsWith(code)); return pg?`<button class="btn ghost sm" style="margin:2px" onclick="openPage('${pg.doc}',${pg.p})">${esc(code)} ${esc((pg.title||"").slice(0,40))}</button>`:`<span class="tag t-warn">${esc(code)} – not loaded</span>`}).join("");
+  el.innerHTML=`<div class="lines">${esc(j.text)}</div><div class="small"><b>Manual procedures</b></div><div>${links||"—"}</div>
+   <div class="row" style="margin-top:6px">${(j.pages||[]).map(p=>pgBtn("DD",p,"Spec p."+p)).join("")}</div>
+   <div class="row" style="margin-top:8px"><select class="f" id="js-${no}" style="max-width:170px">${["Pending","InProgress","Done","Deferred","NotApplicable"].map(s=>`<option ${s===(st.s||"Pending")?"selected":""}>${s}</option>`).join("")}</select>
+   <input class="f" id="jn-${no}" placeholder="Notes, readings, remarks" value="${esc(st.n||"")}"><button class="btn gold" onclick="saveJob('${no}')">Save</button></div><div class="small">${st.t?"Saved "+new Date(st.t).toLocaleString():""}</div>`;
+  el.classList.remove("hidden"); }
+async function saveJob(no){JST[no]={s:document.getElementById("js-"+no).value,n:document.getElementById("jn-"+no).value,t:Date.now()}; await put("kv","jobstatus",JST); toast("Saved"); show(CUR);}
 function exportJobs(){const rows=[["Job","Title","Status","Notes","Saved"]].concat(JOBS.map(j=>{const s=JST[j.no]||{};return [j.no,j.title,s.s||"Pending",s.n||"",s.t?new Date(s.t).toISOString():""]}));
   const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n"); const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="FrontDuke_ME_drydock_status.csv"; a.click();}
 
-/* ---------------- tables ---------------- */
-let TV=[];
-async function renderTables(){
-  TV=(await get("kv","tables"))||[]; const q=norm(document.getElementById("tq").value);
-  const el=document.getElementById("tv");
-  if(!TV.length){el.innerHTML=`<tr><td class="small">Load the Tables pack (FD-ME-TABLES.zip).</td></tr>`;return;}
-  el.innerHTML=`<tr><th>Item</th><th>Value</th><th>Notes</th><th>Source</th></tr>`+TV.filter(r=>!q||norm(r.item+" "+r.value+" "+r.note+" "+r.group+" "+r.ref).includes(q)).map(r=>
-   `<tr onclick="openRef('${r.doc}','${r.ref}')" style="cursor:pointer"><td><div class="small">${esc(r.group)}</div>${esc(r.item)}</td><td><b>${esc(r.value)}</b></td><td class="small">${esc(r.note||"")}${r.check?`<div><span class="tag t-warn">${esc(r.check)}</span></div>`:""}</td><td class="small">${esc((DOCS[r.doc]?.short)||r.doc)} ${esc(r.ref)}</td></tr>`).join("");
+/* ================= values ================= */
+function vValues(m,{f}){
+  if(!TV.length){screen(m,`<div class="card">Load FD-ME-TABLES.zip in Packs.</div>`);return;}
+  screen(m,`<div class="card"><h3>Torques & clearances</h3><div class="small">Every value was matched word for word on its manual page. Tap a row to open the page.</div><input class="f" id="tq" style="margin-top:8px" placeholder="Filter: ICU, main bearing, Nm…" value="${esc(f||"")}"></div><div class="card" style="padding:6px 10px"><table class="tv" id="tvt"></table></div>`);
+  const draw=()=>{const v=norm(document.getElementById("tq").value); document.getElementById("tvt").innerHTML=`<tr><th>Item</th><th>Value</th><th>Source</th></tr>`+TV.filter(r=>!v||norm(r.item+" "+r.value+" "+r.note+" "+r.group+" "+r.ref).includes(v)).map(r=>
+   `<tr onclick="openRef('${r.doc}','${esc(r.ref)}')"><td><div class="small">${esc(r.group)}</div>${esc(r.item)}</td><td><b>${esc(r.value)}</b>${r.note?`<div class="small">${esc(r.note)}</div>`:""}${r.check?`<div><span class="tag t-warn">${esc(r.check)}</span></div>`:""}</td><td class="small">${esc(r.ref)}</td></tr>`).join("");};
+  document.getElementById("tq").oninput=()=>{history.replaceState({view:"values",params:{f:document.getElementById("tq").value}},"");draw()}; draw(); }
+
+/* ================= library ================= */
+function vLibrary(m,{d}){
+  const ids=Object.keys(DOCS); if(!ids.length){screen(m,`<div class="card">No documents loaded. Open Packs.</div>`);return;}
+  if(d&&DOCS[d]){ const secs=[]; const seen=new Set(); PAGES.filter(p=>p.doc===d).sort((a,b)=>a.p-b.p).forEach(p=>{const s=(p.ref||"").split(" ")[0]; if(s&&!seen.has(s)){seen.add(s);secs.push(p)}});
+    screen(m,`<div class="card"><div class="row">${badge(d)}<h3 style="margin:0">${esc(DOCS[d].name)}</h3></div><div class="small">${DOCS[d].count} pages · ${secs.length} sections</div></div><div class="card">${secs.map(p=>`<div class="item" onclick="openPage('${d}',${p.p})"><div class="tg" style="min-width:auto">${esc(p.ref.split(" ")[0])}</div><div class="tx"><div class="small">${esc((p.title||"").slice(0,80))}</div></div><div class="chev">›</div></div>`).join("")}</div>`); return; }
+  screen(m,`<div class="sect" style="margin-top:4px">Your documents</div>`+ids.map(id=>{const D=DOCS[id]; return `<div class="card item" onclick="go('library',{d:'${id}'})" style="border-bottom:0">${badge(id)}<div class="tx"><b>${esc(D.name)}</b><div class="small">${D.count} pages${D.hasImages?" · page images":" · text only"}</div></div><div class="chev">›</div></div>`}).join(""));
 }
-function openRef(doc,ref){const code=ref.split(" ")[0]; const pgno=(ref.match(/p\.(\d+)\/\d+/)||[])[1];
-  const pg=PAGES.find(p=>p.doc===doc&&(p.ref||"").startsWith(code)&&(!pgno||(p.ref||"").includes("p."+pgno+"/")))||PAGES.find(p=>p.doc===doc&&(p.ref||"").startsWith(code));
-  if(pg) openPage(pg.doc,pg.p); else alert(`${ref}: this manual is not loaded yet on this device.`);}
 
-/* ---------------- library ---------------- */
-function renderDocs(){const ids=Object.keys(DOCS); document.getElementById("docs").innerHTML=ids.length?ids.map(id=>{const d=DOCS[id];return `<div>• <b>${esc(d.name)}</b> – ${d.count} pages${d.hasImages?" with page images":" (text only – page images pending)"} · pack ${esc(d.built||"")}</div>`}).join(""):"—";}
-function renderLib(){const el=document.getElementById("lib"); const ids=Object.keys(DOCS);
-  if(!ids.length){el.innerHTML=`<div class="card small">No documents loaded.</div>`;return;}
-  el.innerHTML=ids.map(id=>{const d=DOCS[id]; const secs=[]; const seen=new Set(); PAGES.filter(p=>p.doc===id).sort((a,b)=>a.p-b.p).forEach(p=>{const s=(p.ref||"").split(" ")[0]; if(s&&!seen.has(s)){seen.add(s);secs.push(p)}});
-   return `<div class="card"><b>${esc(d.name)}</b><div class="small">${d.count} pages</div><details><summary class="small">Sections (${secs.length})</summary>${secs.map(p=>`<div class="small"><a href="#" onclick="openPage('${id}',${p.p});return false">${esc(p.ref.split(" ")[0])}</a> ${esc((p.title||"").slice(0,70))}</div>`).join("")}</details></div>`}).join("");}
-
-/* ---------------- pack loader ---------------- */
+/* ================= packs ================= */
+function vPacks(m){
+  screen(m,`<div class="card"><h3>Load data packs</h3><div class="drop">Choose the <b>FD-ME-*.zip</b> files (select several at once).<br><br><input type="file" id="file" accept=".zip" multiple></div>
+   <div class="prog" style="margin-top:10px"><i id="pbar"></i></div><div class="small" id="pmsg" style="margin-top:6px">${PAGES.length?PAGES.length.toLocaleString()+" pages loaded.":"No pack loaded yet."}</div></div>
+   <div class="card"><h3>On this device</h3>${Object.values(DOCS).map(D=>`<div class="small">${badge(D.id)} ${esc(D.name)} – ${D.count} pages · ${esc(D.built||"")}</div>`).join("")||'<div class="small">—</div>'}
+   <div class="small" style="margin-top:6px">${KB?`${badge("MM")} Assistant knowledge: ${KB.alarms.length} alarms, ${KB.wecs.length} WECS messages, ${KB.parts.length} parts, ${Object.keys(KB.precautions).length} precaution sections · ${esc(KB.built)}`:"Assistant knowledge pack (FD-ME-KB.zip) not loaded"}</div>
+   <div class="small">${TV.length} verified values · ${JOBS.length} dry dock jobs</div>
+   <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="persist">Keep data permanently</button><button class="btn ghost sm" id="wipe">Delete all data</button></div><div class="small" id="pst" style="margin-top:6px"></div></div>
+   <div class="card small">Install: Android Chrome → ⋮ → <b>Install app</b>. iPhone Safari → Share → <b>Add to Home Screen</b>. After the packs are loaded the app works with no internet.<br><span id="swst"></span></div>`);
+  document.getElementById("file").onchange=e=>loadPacks([...e.target.files]).catch(err=>{document.getElementById("pmsg").textContent="Error: "+err.message});
+  document.getElementById("persist").onclick=async()=>{const ok=navigator.storage&&navigator.storage.persist?await navigator.storage.persist():false; const est=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null; document.getElementById("pst").textContent=(ok?"Stored permanently.":"The browser did not grant permanent storage – install the app to the home screen and try again.")+(est?` Using ${(est.usage/1e6).toFixed(0)} MB.`:"")};
+  document.getElementById("wipe").onclick=async()=>{if(!confirm("Delete all loaded documents and job status from this device?"))return; DB.close(); indexedDB.deleteDatabase(DBN); location.reload();};
+  document.getElementById("swst").textContent=SWMSG;
+}
 async function loadPacks(files){
   const bar=document.getElementById("pbar"), msg=document.getElementById("pmsg");
   for(const f of files){
     msg.textContent="Opening "+f.name+" …"; const z=await JSZip.loadAsync(f);
     const man=JSON.parse(await z.file("manifest.json").async("string"));
-    if(man.type==="doc"){
-      const pages=JSON.parse(await z.file("pages.json").async("string"));
-      await put("pages",man.doc.id,pages);
-      const imgs=Object.keys(z.files).filter(n=>n.startsWith("img/")&&n.endsWith(".jpg"));
-      let k=0;
-      for(let i=0;i<imgs.length;i+=40){
-        const batch=await Promise.all(imgs.slice(i,i+40).map(async n=>[n,await z.file(n).async("blob")]));
-        await new Promise((res,rej)=>{const t=DB.transaction("imgs","readwrite");const s=t.objectStore("imgs");batch.forEach(([n,b])=>s.put(new Blob([b],{type:"image/jpeg"}),man.doc.id+"|"+n.slice(4,-4)));t.oncomplete=res;t.onerror=()=>rej(t.error)});
-        k+=batch.length; bar.style.width=(100*k/imgs.length)+"%"; msg.textContent=`${f.name}: ${k}/${imgs.length} page images stored`;
-      }
-      man.doc.count=pages.length; man.doc.built=man.built; await put("docs",man.doc.id,man.doc);
-      if(man.jobs) await put("kv","jobs",man.jobs);
-    } else if(man.type==="imgs"){
-      const imgs=Object.keys(z.files).filter(n=>n.startsWith("img/")&&n.endsWith(".jpg")); let k=0;
-      for(let i=0;i<imgs.length;i+=40){const batch=await Promise.all(imgs.slice(i,i+40).map(async n=>[n,await z.file(n).async("blob")]));
-        await new Promise((res,rej)=>{const t=DB.transaction("imgs","readwrite");const st=t.objectStore("imgs");batch.forEach(([n,b])=>st.put(new Blob([b],{type:"image/jpeg"}),man.doc+"|"+n.slice(4,-4)));t.oncomplete=res;t.onerror=()=>rej(t.error)});
-        k+=batch.length; bar.style.width=(100*k/imgs.length)+"%"; msg.textContent=`${f.name}: ${k}/${imgs.length} page images stored`;}
-    } else if(man.type==="tables"){ await put("kv","tables",JSON.parse(await z.file("tables.json").async("string"))); }
+    const storeImgs=async(docId)=>{ const imgs=Object.keys(z.files).filter(n=>n.startsWith("img/")&&n.endsWith(".jpg")); let k=0;
+      for(let i=0;i<imgs.length;i+=40){ const batch=await Promise.all(imgs.slice(i,i+40).map(async n=>[n,await z.file(n).async("blob")]));
+        await new Promise((res,rej)=>{const t=DB.transaction("imgs","readwrite");const s=t.objectStore("imgs");batch.forEach(([n,b])=>s.put(new Blob([b],{type:"image/jpeg"}),docId+"|"+n.slice(4,-4)));t.oncomplete=res;t.onerror=()=>rej(t.error)});
+        k+=batch.length; bar.style.width=(100*k/imgs.length)+"%"; msg.textContent=`${f.name}: ${k}/${imgs.length} page images`; } };
+    if(man.type==="doc"){ const pages=JSON.parse(await z.file("pages.json").async("string")); await put("pages",man.doc.id,pages); await storeImgs(man.doc.id);
+      man.doc.count=pages.length; man.doc.built=man.built; await put("docs",man.doc.id,man.doc); if(man.jobs) await put("kv","jobs",man.jobs); }
+    else if(man.type==="imgs"){ await storeImgs(man.doc); }
+    else if(man.type==="tables"){ await put("kv","tables",JSON.parse(await z.file("tables.json").async("string"))); }
+    else if(man.type==="kb"){ await put("kv","kb",JSON.parse(await z.file("kb.json").async("string"))); }
     msg.textContent=f.name+" loaded."; bar.style.width="100%";
   }
-  await loadAll(); msg.textContent="All selected packs loaded. Total pages searchable: "+PAGES.length;
+  await loadAll(); msg.textContent="All selected packs loaded. Pages searchable: "+PAGES.length.toLocaleString();
 }
 
-/* ---------------- wiring ---------------- */
-function tab(t){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t)); document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hidden",s.id!=="t-"+t)); window.scrollTo(0,0)}
-document.getElementById("tabs").onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
-const doAsk=()=>{const q=document.getElementById("q").value.trim(); if(!q)return; const R=search(q,{onlyFD:document.getElementById("onlyFD").checked}); renderResults(q,R,document.getElementById("out"),"ask")};
-document.getElementById("go").onclick=doAsk; document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")doAsk()});
-document.getElementById("askc").onclick=async()=>{const q=document.getElementById("q").value.trim(); if(!q){alert("Type your question first.");return;}
-  const R=search(q,{}); if(!R.res||!R.res.length){alert("Nothing found in the documents to send.");return;} renderResults(q,R,document.getElementById("out"),"ask");
-  const txt=claudePrompt(q,R); try{await navigator.clipboard.writeText(txt);}catch(e){const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();}
-  if(confirm("Question and source passages copied.\n\nOpen the Claude app now and paste? (needs internet)")) window.open("https://claude.ai/new","_blank");};
-const doAl=()=>{const q=document.getElementById("aq").value.trim(); if(!q)return; const R=search(q,{filter:p=>p.doc!=="CB"&&p.doc!=="DD"&&(p.doc!=="OM"||/^(4002|4003|05\d\d|08\d\d|9\d\d\d|4618|5591|5556|5562)/.test(p.ref||""))}); renderResults(q,R,document.getElementById("aout"))};
-document.getElementById("ago").onclick=doAl; document.getElementById("aq").addEventListener("keydown",e=>{if(e.key==="Enter")doAl()});
-document.getElementById("jq").oninput=renderJobs; document.getElementById("jf").onchange=renderJobs; document.getElementById("jexp").onclick=exportJobs;
-document.getElementById("tq").oninput=renderTables;
-document.getElementById("file").onchange=e=>loadPacks([...e.target.files]).catch(err=>{document.getElementById("pmsg").textContent="Error: "+err.message});
-document.getElementById("vx").onclick=()=>{document.getElementById("viewer").style.display="none"};
+/* ================= wiring ================= */
+document.getElementById("go").onclick=()=>ask(document.getElementById("q").value);
+document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")ask(e.target.value)});
+document.getElementById("bn").onclick=e=>{const b=e.target.closest("button"); if(!b) return; if(b.dataset.v==="home"){ if(CUR.view!=="home") go("home"); } else go(b.dataset.v);};
+document.getElementById("hb").onclick=()=>history.back();
+document.getElementById("vx").onclick=()=>history.back();
 document.getElementById("vprev").onclick=()=>step(-1); document.getElementById("vnext").onclick=()=>step(1);
-document.getElementById("vzi").onclick=()=>{VIEW.z=Math.min(4,VIEW.z*1.3);applyZoom()}; document.getElementById("vzo").onclick=()=>{VIEW.z=Math.max(.5,VIEW.z/1.3);applyZoom()};
+document.getElementById("vzi").onclick=()=>{VIEW.z=Math.min(5,VIEW.z*1.35);applyZoom()}; document.getElementById("vzo").onclick=()=>{VIEW.z=Math.max(.5,VIEW.z/1.35);applyZoom()};
 document.getElementById("vtx").onclick=()=>{VIEW.txt=!VIEW.txt; document.getElementById("vimg").classList.toggle("hidden",VIEW.txt); document.getElementById("vtext").classList.toggle("hidden",!VIEW.txt)};
-document.getElementById("persist").onclick=async()=>{const ok=navigator.storage&&navigator.storage.persist?await navigator.storage.persist():false; const est=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null; document.getElementById("pst").textContent=(ok?"Stored permanently.":"The browser did not grant permanent storage – install the app to the home screen and try again.")+(est?` Using ${(est.usage/1e6).toFixed(0)} MB.`:"")};
-document.getElementById("wipe").onclick=async()=>{if(!confirm("Delete all loaded documents and job status from this device?"))return; DB.close(); indexedDB.deleteDatabase(DBN); location.reload();};
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(()=>{document.getElementById("swst").textContent="Offline mode: ready."}).catch(()=>{document.getElementById("swst").textContent="Offline app shell not available in this browser view – use the installed app or the downloaded file."});}
-(async()=>{DB=await idb(); await loadAll(); if(!PAGES.length) tab("setup");})();
+let SWMSG="";
+if(location.protocol.startsWith("http")&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(()=>{SWMSG="Offline mode: ready."}).catch(()=>{SWMSG="";});}
+(async()=>{ DB=await idb(); await loadAll(); history.replaceState({view:"home",params:{}},""); show({view:"home",params:{}}); })();
+
 </script>
 </body>
 </html>

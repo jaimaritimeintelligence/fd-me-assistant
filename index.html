@@ -124,6 +124,42 @@ input.f,select.f,textarea.f{width:100%;font:inherit;padding:11px 12px;border:1px
 .st-Pending{background:#64748b}.st-InProgress{background:#2563eb}.st-Done{background:#15803d}.st-Deferred{background:#b45309}.st-NotApplicable{background:#94a3b8}
 .prog{height:6px;background:#e2e8f0;border-radius:4px;overflow:hidden}.prog>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0}
 .drop{border:2px dashed #cbd5e1;border-radius:16px;padding:18px;text-align:center;background:#fafcff}
+
+/* home (search-engine style) */
+.home{min-height:calc(100vh - 230px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 6px}
+.home .big{width:74px;height:74px;border-radius:22px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:grid;place-items:center;font-weight:850;font-size:26px;color:var(--navy);box-shadow:0 10px 30px rgba(255,138,0,.35);margin-bottom:14px}
+.home h2{margin:0;font-size:24px;color:var(--navy);font-weight:780;letter-spacing:.2px}
+.home .tl{color:var(--mute);font-size:13px;margin:4px 0 22px}
+.hsearch{width:100%;max-width:620px;display:flex;gap:8px;background:#fff;border-radius:30px;padding:7px 7px 7px 18px;box-shadow:var(--sh);border:1px solid var(--line)}
+.hsearch input{flex:1;border:0;outline:0;font:inherit;font-size:17px;min-width:0;background:transparent}
+.home .mode{margin-top:14px;font-size:12.5px;color:var(--mute)}
+/* bottom tabs */
+nav.bn button{flex-direction:row;gap:8px;font-size:14px;padding:10px 0}
+nav.bn button.on{background:linear-gradient(135deg,var(--navy2),var(--navy3));color:#fff}
+nav.bn button.on svg{color:var(--gold)}
+/* menu sheet */
+#sheet{position:fixed;inset:0;z-index:60}
+#sheet .sbg{position:absolute;inset:0;background:rgba(7,26,51,.45)}
+#sheet .sbox{position:absolute;right:10px;top:calc(60px + env(safe-area-inset-top));width:260px;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(7,26,51,.35);padding:8px;animation:fade .2s}
+#sheet .sh{font-size:11.5px;font-weight:800;color:var(--mute);letter-spacing:.8px;text-transform:uppercase;padding:8px 10px}
+#sheet button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:11px 10px;border-radius:12px;font-weight:600;color:var(--ink);text-align:left}
+#sheet button:active{background:#f1f5f9}
+#sheet button span{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:14px}
+/* swipe carousels */
+.car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;margin:0 -14px;padding-left:14px;padding-right:14px;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.car>*{flex:0 0 calc(100% - 22px);scroll-snap-align:center;margin-bottom:0}
+.car.v{display:block;overflow:visible;margin:0;padding:0}.car.v>*{margin-bottom:10px}
+.carnav{display:flex;justify-content:center;gap:6px;margin:2px 0 10px}
+.carnav i{width:7px;height:7px;border-radius:50%;background:#cbd5e1}.carnav i.on{background:var(--gold2);width:18px;border-radius:4px}
+.cnt{font-size:12px;color:var(--mute);text-align:center;margin-bottom:8px}
+.dpg img{max-height:none}
+.menu-q{background:#fff;border-radius:18px;box-shadow:var(--sh);padding:6px}
+.menu-q .choice{border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;display:flex;gap:12px;align-items:center}
+.menu-q .choice:last-child{border-bottom:0}
+.menu-q .choice .mi{flex:0 0 34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:15px}
+.menu-q .choice .mt{flex:1}
+.seg{display:flex;background:#f1f5f9;border-radius:12px;padding:4px;gap:4px}.seg button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:650;color:var(--mute)}.seg button.on{background:#fff;color:var(--navy2);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 </style>
 </head>
 <body>
@@ -131,7 +167,7 @@ input.f,select.f,textarea.f{width:100%;font:inherit;padding:11px 12px;border:1px
   <button class="hback hidden" id="hb" aria-label="Back">‹</button>
   <div class="emblem">FD</div>
   <div><h1>Front Duke · ME Assistant</h1><div class="sub">W7X82-T II · WECS-9520</div></div>
-  <div class="hstat"><i></i>Offline</div>
+  <button class="hback" id="hm" aria-label="Menu" style="margin-left:auto;font-size:20px">☰</button>
 </div></header>
 <main id="main"></main>
 <div class="askbar" id="askbar"><div class="askin">
@@ -139,13 +175,18 @@ input.f,select.f,textarea.f{width:100%;font:inherit;padding:11px 12px;border:1px
   <button class="send" id="go" aria-label="Ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div></div>
 <nav class="bn" id="bn">
-  <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Assistant</button>
-  <button data-v="jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Dry dock</button>
-  <button data-v="alarms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>Alarms</button>
-  <button data-v="values"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Values</button>
-  <button data-v="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6v15H4zM10 5h4v15h-4zM15 6l4-1 2 14-4 1z"/></svg>Library</button>
-  <button data-v="packs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Packs</button>
+  <button data-m="src" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6v15H4zM10 5h4v15h-4zM15 6l4-1 2 14-4 1z"/></svg>Data from Source</button>
+  <button data-m="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Data online</button>
 </nav>
+<div id="sheet" class="hidden"><div class="sbg" onclick="closeMenu()"></div><div class="sbox">
+  <div class="sh">Menu</div>
+  <button onclick="menuGo('jobs')"><span style="background:#0f766e">⚓</span>Dry dock jobs</button>
+  <button onclick="menuGo('alarms')"><span style="background:var(--al)">⚠</span>Alarms</button>
+  <button onclick="menuGo('values')"><span style="background:var(--mm)">⟳</span>Torques & clearances</button>
+  <button onclick="menuGo('library')"><span style="background:var(--fd)">▤</span>Library – all manuals</button>
+  <button onclick="menuGo('packs')"><span style="background:#475569">⇩</span>Data packs</button>
+  <button onclick="menuGo('settings')"><span style="background:var(--gold2)">⚙</span>Settings</button>
+</div></div>
 <div id="viewer">
   <div class="bar"><button id="vx" aria-label="Close">✕</button><div class="ttl" id="vt"></div>
   <button id="vprev">◀</button><button id="vnext">▶</button><button id="vzo">－</button><button id="vzi">＋</button><button id="vtx">Aa</button></div>
@@ -392,14 +433,20 @@ function reflow(text,E){
 }
 function toast(m){const t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;left:50%;bottom:140px;transform:translateX(-50%);background:#0d2b52;color:#fff;padding:10px 16px;border-radius:14px;z-index:80;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)";document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 
+function car(items,label){ if(!items.length) return ""; if(SET.dir==="v"||items.length===1) return `<div class="car v">${items.join("")}</div>`;
+  const n=items.length; return `<div class="cnt">${label?esc(label)+" · ":""}1 / ${n} · swipe ◀ ▶</div><div class="car" data-label="${esc(label||"")}">${items.join("")}</div><div class="carnav">${items.slice(0,14).map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`; }
+function initCars(root){ root.querySelectorAll(".car:not(.v)").forEach(c=>{ if(c.dataset.init) return; c.dataset.init=1; const nav=c.nextElementSibling, cnt=c.previousElementSibling;
+  c.addEventListener("scroll",()=>{ const w=c.firstElementChild.offsetWidth+10; const i=Math.round(c.scrollLeft/w); if(nav) [...nav.children].forEach((d,k)=>d.classList.toggle("on",k===Math.min(i,13))); if(cnt) cnt.textContent=(c.dataset.label?c.dataset.label+" · ":"")+(i+1)+" / "+c.children.length+" · swipe ◀ ▶"; },{passive:true}); }); }
+
 /* ================= data load ================= */
-let KB=null, TV=[], JOBS=[], JST={}, COMP=[];
+let KB=null, TV=[], JOBS=[], JST={}, COMP=[], SET={dir:"h"}, MODE="src";
 async function loadAll(){
   DOCS={}; (await getAll("docs")).forEach(d=>DOCS[d.id]=d);
   PAGES=[]; for(const k of await allKeys("pages")){(await get("pages",k)).forEach(p=>{p.doc=k; PAGES.push(p)});}
   buildIndex();
+  SET=Object.assign({dir:"h"},(await get("kv","settings"))||{});
   KB=(await get("kv","kb"))||null; TV=(await get("kv","tables"))||[]; JOBS=(await get("kv","jobs"))||[]; JST=(await get("kv","jobstatus"))||{};
-  if(KB){ KB.alarms.forEach(a=>a._n=norm(a.tag+" "+a.title+" "+a.rows.map(r=>[r.media,r.desc,r.note,r.signal].join(" ")).join(" "))); KB.wecs.forEach((w,i)=>{w.i=i; w._n=norm(w.text+" "+w.cases.map(c=>c.cause).join(" "))}); KB.parts.forEach(p=>p._n=norm(p.en+" "+p.cx)); }
+  if(KB){ KB.alarms.forEach(a=>a._n=norm(a.tag+" "+a.title+" "+a.rows.map(r=>[r.media,r.desc,r.signal].join(" ")).join(" "))); KB.wecs.forEach((w,i)=>{w.i=i; w._n=norm(w.text+" "+w.cases.map(c=>c.cause).join(" "))}); KB.parts.forEach(p=>p._n=norm(p.en+" "+p.cx)); }
   buildComp();
 }
 function buildComp(){ // section index for "which component is meant"
@@ -450,37 +497,31 @@ function resolveComp(q,docs,extraStop){
 let CUR={view:"home",params:{}};
 function go(view,params={},replace=false){const st={view,params}; if(replace) history.replaceState(st,""); else history.pushState(st,""); show(st);}
 window.addEventListener("popstate",e=>show(e.state||{view:"home",params:{}}));
-const ASKVIEWS=new Set(["home","ask","alarm","wecs"]);
+const ASKVIEWS=new Set(["ask","alarm","wecs"]);
 function show(st){ CUR=st; const v=st.view;
   document.getElementById("viewer").style.display=v==="page"?"flex":"none";
   if(v==="page"){ renderPage(st.params); return; }
   document.getElementById("hb").classList.toggle("hidden",v==="home");
-  document.querySelectorAll("#bn button").forEach(b=>b.classList.toggle("on",b.dataset.v===({ask:"home",alarm:"alarms",wecs:"alarms"}[v]||v)));
+  document.querySelectorAll("#bn button").forEach(b=>b.classList.toggle("on",b.dataset.m===MODE)); closeMenu();
   document.getElementById("askbar").classList.toggle("hidden",!ASKVIEWS.has(v));
   const m=document.getElementById("main"); m.innerHTML=""; window.scrollTo(0,0);
-  ({home:vHome,ask:vAsk,alarm:vAlarm,wecs:vWecs,alarms:vAlarms,jobs:vJobs,values:vValues,library:vLibrary,packs:vPacks}[v]||vHome)(m,st.params||{});
+  ({home:vHome,ask:vAsk,alarm:vAlarm,wecs:vWecs,alarms:vAlarms,jobs:vJobs,values:vValues,library:vLibrary,packs:vPacks,settings:vSettings}[v]||vHome)(m,st.params||{});
 }
 function screen(m,html){ m.innerHTML=`<div class="screen">${html}</div>`; fillImgs(m); }
-function ask(q){ q=(q||"").trim(); if(!q) return; document.getElementById("q").value=""; document.getElementById("q").blur(); go("ask",{q}); }
+function ask(q){ q=(q||"").trim(); if(!q) return; document.querySelectorAll("#q,#hq").forEach(i=>{i.value="";i.blur()}); if(MODE==="online"){ askOnline(q); return; } go("ask",{q}); }
+function openMenu(){document.getElementById("sheet").classList.remove("hidden")}
+function closeMenu(){const s=document.getElementById("sheet"); if(s) s.classList.add("hidden")}
+function menuGo(v){closeMenu(); go(v)}
 function needData(m){ if(PAGES.length) return false; screen(m,`<div class="card"><h3>Load your manuals first</h3><p class="small">Open <b>Packs</b> and choose the FD-ME-*.zip files from this device. After that everything works offline.</p><button class="btn gold" onclick="go('packs')">Open Packs</button></div>`); return true; }
 
 /* ================= home ================= */
 function vHome(m){
-  const h=new Date().getHours(); const g=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
-  const np=PAGES.length, na=KB?KB.alarms.length:0, nparts=KB?KB.parts.length:0;
-  const S=(t,i,c)=>`<button class="chip ${c||""}" onclick="ask(${esc(JSON.stringify(t))})">${esc(i||t)}</button>`;
-  screen(m,`<div class="hero"><h2>${g}, Chief</h2><p>Ask me anything about Front Duke's main engine. I answer only from your ship's manuals and show the page I used.</p>
-   <div class="stats"><div class="stat"><b>${np.toLocaleString()}</b>pages</div><div class="stat"><b>${nparts.toLocaleString()}</b>parts</div><div class="stat"><b>${na}</b>alarms</div><div class="stat"><b>${Object.keys(DOCS).length}</b>documents</div></div></div>
-   ${np?"":`<div class="card" style="margin-top:12px"><b>No manuals loaded on this device yet.</b><div class="small">Open Packs and load the FD-ME-*.zip files.</div><div style="margin-top:8px"><button class="btn gold" onclick="go('packs')">Open Packs</button></div></div>`}
-   <div class="sect">Try asking</div><div class="chips">
-   ${S("Leak off alarms")}${S("Precautions before opening the ICU")}${S("Part number of O-rings in cylinder liner")}${S("Torque for ME F.O high pressure pipe")}${S("Fuel rail drawing")}${S("What is the VCU used for")}${S("Spares required to overhaul ICU")}${S("Oil mist detector alarm")}
-   </div>
-   <div class="sect">Quick access</div><div class="tiles">
-    <button class="tile" onclick="go('alarms')"><div class="ic" style="background:var(--al)">⚠</div><b>Alarms</b><span>Settings, cause & action</span></button>
-    <button class="tile" onclick="go('jobs')"><div class="ic" style="background:#0f766e">⚓</div><b>Dry dock jobs</b><span>${JOBS.length} main engine jobs</span></button>
-    <button class="tile" onclick="go('values')"><div class="ic" style="background:var(--mm)">⟳</div><b>Torques & clearances</b><span>${TV.length} verified values</span></button>
-    <button class="tile" onclick="go('library')"><div class="ic" style="background:var(--fd)">▤</div><b>Library</b><span>All manuals & drawings</span></button>
-   </div>`);
+  const np=PAGES.length;
+  screen(m,`<div class="home"><div class="big">FD</div><h2>Front Duke · Main Engine</h2><div class="tl">${np?np.toLocaleString()+" pages from your ship's manuals · offline":"No manuals loaded yet"}</div>
+   <div class="hsearch"><input id="hq" type="search" enterkeyhint="search" placeholder="${MODE==="online"?"Ask online…":"Ask about the main engine…"}" autocomplete="off"><button class="send" id="hgo" aria-label="Ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>
+   <div class="mode">${MODE==="online"?"Data online: your question and the matching manual extracts are copied and the chat opens (needs internet).":"Data from Source: answers only from your loaded manuals, with the page shown."}</div>
+   ${np?"":`<div style="margin-top:18px"><button class="btn gold" onclick="go('packs')">Load data packs</button></div>`}</div>`);
+  const hq=document.getElementById("hq"); document.getElementById("hgo").onclick=()=>ask(hq.value); hq.addEventListener("keydown",e=>{if(e.key==="Enter")ask(hq.value)});
 }
 
 /* ================= ask: answer screen ================= */
@@ -493,6 +534,7 @@ function vAsk(m,{q,pick}){
 function askOnlineBtn(q){ return `<div class="row" style="margin:6px 0 4px"><button class="btn ghost sm" onclick="askOnline(${esc(JSON.stringify(q))})">Ask online ↗</button><span class="small">needs internet</span></div>`; }
 function answer(q,pick){
   const it=intent(q);
+  if(it==="general"){ if(pick) return byPick(q,pick); const M=isBroad(q)?menuOptions(q):[]; if(M.length>=2) return clarify(q,M); }
   if(it==="alarm") return ansAlarm(q);
   if(it==="parts") return ansParts(q,pick);
   if(it==="prec") return ansPrec(q,pick);
@@ -518,8 +560,7 @@ function ansGeneral(q,lead){
   res.forEach(r=>r.lines=bestLines(r.p,R.E));
   const top=res.slice(0,3), more=res.slice(3);
   return `${lead||`<div class="say"><p>Here is what your manuals say, most relevant first. Each extract is copied word for word from the page.</p></div>`}
-   ${tvCard(tv,R.E)}${top.map(r=>srcCard(r,R.E,res)).join("")}
-   ${more.length?`<details class="src"><summary>＋ ${more.length} more sources</summary>${more.map(r=>srcCard(r,R.E,res)).join("")}</details>`:""}`;
+   ${tvCard(tv,R.E)}${car(res.slice(0,12).map(r=>srcCard(r,R.E,res)),"Sources")}`;
 }
 function tvCard(tv,E){ if(!tv.length) return "";
   return `<div class="card" style="border-left:4px solid var(--gold)"><h3>Verified values</h3><div class="small">Each value was matched word for word on its manual page. Tap a row to see the page.</div>
@@ -659,9 +700,10 @@ function ansTorque(q,pick){
 
 /* ---------- drawings ---------- */
 function ansDraw(q){ const G=drawingSets(q,"draw");
-  const panel=G.length?`<div class="card">${G.map(g=>`<h4 style="margin-top:6px">${esc(g.title)}</h4>${g.note?`<span class="tag t-ok">✓ ${esc(g.note)}</span>`:""}`+g.pgs.map(p=>`<div class="dpg"><div class="cap">${badge(p.doc)} <b>${esc(p.ref||"")}</b> · PDF p.${p.p}${p.title?" — "+esc(p.title.slice(0,70)):""}</div><img data-doc="${p.doc}" data-p="${p.p}" alt="loading…" onclick="openPage('${p.doc}',${p.p})"></div>`).join("")).join("")}</div>`:"";
-  return (G.length?`<div class="say"><p>Here are the drawings, in order: Maintenance Manual → Code Book (with part numbers) → Hyundai drawings. Scroll down and tap any page to zoom.</p></div>`:`<div class="say"><p>I found no drawing page for this. Here is what the manuals say:</p></div>`)+panel+(G.length?`<details class="src"><summary>＋ Text sources</summary>${ansGeneral(q," ")}</details>`:ansGeneral(q," ")); }
-async function fillImgs(root){ for(const im of root.querySelectorAll("img[data-doc]")){ if(im.dataset.done) continue; im.dataset.done=1; const b=await get("imgs",im.dataset.doc+"|"+im.dataset.p); if(b){ im.src=URL.createObjectURL(b); } else im.alt="Page image not loaded on this device"; } }
+  const panel=G.map(g=>`<div class="sect">${esc(g.title)}</div>${g.note?`<span class="tag t-ok">✓ ${esc(g.note)}</span>`:""}`+car(g.pgs.map(p=>pageCard(p)),"Pages")).join("");
+  return (G.length?`<div class="say"><p>Here are the drawings, in order: Maintenance Manual → Code Book (with part numbers) → Hyundai drawings. Swipe through the pages; tap one to zoom.</p></div>`:`<div class="say"><p>I found no drawing page for this. Here is what the manuals say:</p></div>`)+panel+(G.length?`<details class="src"><summary>＋ Text sources</summary>${ansGeneral(q," ")}</details>`:ansGeneral(q," ")); }
+const pageCard=p=>`<div class="card dpg" style="padding:10px"><div class="cap">${badge(p.doc)} <b>${esc(p.ref||"")}</b> · PDF p.${p.p}${p.title?" — "+esc(p.title.slice(0,70)):""}</div><img data-doc="${p.doc}" data-p="${p.p}" alt="loading…" onclick="openPage('${p.doc}',${p.p})"></div>`;
+async function fillImgs(root){ initCars(root); for(const im of root.querySelectorAll("img[data-doc]")){ if(im.dataset.done) continue; im.dataset.done=1; const b=await get("imgs",im.dataset.doc+"|"+im.dataset.p); if(b){ im.src=URL.createObjectURL(b); } else im.alt="Page image not loaded on this device"; } }
 
 /* ---------- explain: function sentences, word for word ---------- */
 const HDRJUNK=/Key to Fig|W-X82|Winterth|Wärtsilä Switzerland|^\s*\d{4}-\d\/A\d|^\s*20\d\d(-\d\d)?\s|^\s*Fig\.\s*\d|DATA SHOWN|\d{3}\.\d{3}\/\d\d|WCH\d|^\s*\d+\s{2,}[A-Z][a-z]/;
@@ -704,6 +746,42 @@ function omGeneral(q,E){
   return `<div class="say"><p><b>${esc(c.title.split(" – ")[0])}</b> – from Operation & Data ${esc(c.sec)}, word for word:</p></div><div class="card" style="border-left:4px solid var(--gold)">${reflow(txt,E)}<div class="row" style="margin-top:6px">${badge("OM")}<span class="ref">${esc(c.sec)}</span>${pages.map(p=>pgBtn("OM",p,"Open page")).join("")}</div></div>`;
 }
 
+/* ---------- "What do you need?" for broad questions ---------- */
+function isBroad(q){ const n=prep(q); if(/\?|\b(what|whats|how|why|when|where|which|is|are|does|do|can|should|explain|describe|meaning)\b/.test(n)) return false;
+  const tt=topicTokens(q); if(!tt.length||tt.length>5) return false; const {list}=resolveComp(q,["MM","CB","OM"]); return list.length&&list[0].s>=.99; }
+const SLDOCS=new Set(["SLF","SL2","SL3"]);
+function sysPages(q){ return search(q,{filter:p=>(p.doc==="FD"&&/^A2[04]-2700(37|38|39|40)/.test(p.ref||""))||(p.doc==="OM"&&/^80\d\d-1/.test(p.ref||"")&&isDraw(p)),max:10}).res.filter(r=>r.cov>=.6).map(r=>r.p); }
+function tvRows(q){ const tt=topicTokens(q); return tt.length?TV.filter(r=>{const n=rowText(r); return tt.every(t=>satisfies(n,t)||(t.length>4&&n.includes(t.slice(0,-1))))}):[]; }
+function alarmsFor(q){ const tt=topicTokens(q); return KB&&tt.length?KB.alarms.filter(a=>tt.every(t=>a._n.includes(t))):[]; }
+function slFor(q){ return search(q,{filter:p=>SLDOCS.has(p.doc),max:12}).res.filter(r=>r.cov>=.75); }
+function menuOptions(q){
+  const O=[], E=expand(q);
+  const G=drawingSets(q,"draw"); if(G.length) O.push({k:"draw",ic:"▦",c:"var(--fd)",t:"Drawings",s:G.map(g=>g.title.replace(/^\d · /,"").split(" – ")[0]).join(" · ")});
+  const SP=sysPages(q); if(SP.length) O.push({k:"sys",ic:"⌗",c:"var(--om)",t:"System & piping drawings",s:[...new Set(SP.map(p=>(p.title||"").split(" – ")[0].slice(0,40)))].slice(0,3).join(" · ")});
+  const {list}=resolveComp(q,["MM"]); list.filter(x=>x.s>=.99).slice(0,8).forEach(x=>O.push({k:"mm:"+x.c.sec,ic:"🔧",c:"var(--mm)",t:(KB&&KB.precautions[x.c.sec]?KB.precautions[x.c.sec].title:x.c.title),s:"Maintenance Manual "+x.c.sec}));
+  if(omGeneral(q,E)) O.push({k:"how",ic:"ℹ",c:"var(--om)",t:"How it works",s:"Operation & Data description"});
+  const A=alarmsFor(q); if(A.length) O.push({k:"alarm",ic:"⚠",c:"var(--al)",t:`Alarms (${A.length})`,s:A.slice(0,3).map(a=>(hhiRow(a)||a.rows[0]).signal).join(" · ")});
+  if(KB){ const c=resolveComp(q,["CB"]).list.filter(x=>x.s>=.99); if(c.length) O.push({k:"parts",ic:"⚙",c:"var(--cb)",t:"Spare parts & part numbers",s:"Code Book "+c.slice(0,3).map(x=>x.c.sec).join(", ")}); }
+  const T=tvRows(q); if(T.length) O.push({k:"tv",ic:"⟳",c:"var(--gold2)",t:`Torques & clearances (${T.length})`,s:"Verified values"});
+  const S=slFor(q); if(S.length) O.push({k:"sl",ic:"✉",c:"var(--sl)",t:`Service letters (${new Set(S.map(r=>r.p.ref.split(" ")[0])).size})`,s:[...new Set(S.map(r=>r.p.ref.split(" ")[0]))].slice(0,4).join(" · ")});
+  return O; }
+function clarify(q,O){ const qq=esc(JSON.stringify(q));
+  return `<div class="say"><p>What do you need for <b>${esc(q)}</b>?</p></div><div class="menu-q">${O.concat([{k:"all",ic:"★",c:"var(--navy2)",t:"All available data",s:"Everything the manuals have, most relevant first"}]).map(o=>
+   `<button class="choice" onclick='go("ask",{q:${qq},pick:${esc(JSON.stringify(o.k))}})'><span class="mi" style="background:${o.c}">${o.ic}</span><span class="mt">${esc(o.t)}<small>${esc(o.s||"")}</small></span><span class="chev">›</span></button>`).join("")}</div>`; }
+function byPick(q,pick){
+  if(pick==="draw") return ansDraw(q);
+  if(pick==="sys"){ const P=sysPages(q); return `<div class="say"><p>System and piping drawings showing <b>${esc(q)}</b>:</p></div>`+car(P.map(pageCard),"Pages"); }
+  if(pick.startsWith("mm:")) return ansJob(pick.slice(3));
+  if(pick==="how") return ansExplain(q);
+  if(pick==="alarm"){ const A=alarmsFor(q); return `<div class="say"><p>${A.length} alarm${A.length===1?"":"s"} for <b>${esc(q)}</b>. Tap one for where it is, why it happens and what to do.</p></div><div class="card">${A.map(alarmItem).join("")}</div>`; }
+  if(pick==="parts") return ansParts(q+" spare parts");
+  if(pick==="tv"){ const T=tvRows(q); return `<div class="say"><p>Verified values for <b>${esc(q)}</b>:</p></div>`+tvCard(T,expand(q)); }
+  if(pick==="sl"){ const R=slFor(q), E=expand(q); R.forEach(r=>r.lines=bestLines(r.p,E)); return `<div class="say"><p>WinGD service letters that mention <b>${esc(q)}</b>. Check each one applies to Front Duke.</p></div>`+car(R.map(r=>srcCard(r,E,R)),"Letters"); }
+  return ansGeneral(q);
+}
+function ansJob(sec){ const P=PAGES.filter(p=>p.doc==="MM"&&(p.ref||"").startsWith(sec)).sort((a,b)=>a.p-b.p); const v=KB&&KB.precautions[sec];
+  return `<div class="say"><p><b>${esc(v?v.title:(P[0]&&P[0].title)||sec)}</b> – Maintenance Manual ${esc(sec)}, ${P.length} page${P.length===1?"":"s"}. Swipe through the pages; tap one to zoom.</p></div>`+car(P.map(pageCard),"Procedure")+(v?precCard(sec):""); }
+
 /* ---------- ask online ---------- */
 async function askOnline(q){ const R=search(q,{}); if(!R.res||!R.res.length){toast("Nothing found in the documents to send.");return;}
   R.res.forEach(r=>r.lines=r.lines||bestLines(r.p,R.E)); const txt=claudePrompt(q,R);
@@ -722,7 +800,7 @@ async function renderPage({doc,p}){
   pre.textContent=pg?((pg.text||"")+(pg.ocr?"\n\n— text recognised from the drawing (OCR) —\n"+pg.ocr:"")):"";
   pre.classList.toggle("hidden",!VIEW.txt&&!!blob); applyZoom(); document.getElementById("vp").scrollTo(0,0);
 }
-function applyZoom(){const img=document.getElementById("vimg"); img.style.width=(document.getElementById("vp").clientWidth*VIEW.z)+"px";}
+function applyZoom(){ document.getElementById("vp").style.overflowX=VIEW.z>1.05?"auto":"hidden";const img=document.getElementById("vimg"); img.style.width=(document.getElementById("vp").clientWidth*VIEW.z)+"px";}
 function step(d){const list=PAGES.filter(x=>x.doc===VIEW.doc).map(x=>x.p).sort((a,b)=>a-b); const k=list.indexOf(VIEW.p)+d; if(k>=0&&k<list.length) go("page",{doc:VIEW.doc,p:list[k]},true);}
 function openRef(doc,ref){const code=ref.split(" ")[0]; const pgno=(ref.match(/p\.(\d+)\/\d+/)||[])[1];
   const pg=PAGES.find(p=>p.doc===doc&&(p.ref||"").startsWith(code)&&(!pgno||(p.ref||"").includes("p."+pgno+"/")))||PAGES.find(p=>p.doc===doc&&(p.ref||"").startsWith(code));
@@ -765,6 +843,11 @@ function vLibrary(m,{d}){
   screen(m,`<div class="sect" style="margin-top:4px">Your documents</div>`+ids.map(id=>{const D=DOCS[id]; return `<div class="card item" onclick="go('library',{d:'${id}'})" style="border-bottom:0">${badge(id)}<div class="tx"><b>${esc(D.name)}</b><div class="small">${D.count} pages${D.hasImages?" · page images":" · text only"}</div></div><div class="chev">›</div></div>`}).join(""));
 }
 
+/* ================= settings ================= */
+function vSettings(m){ screen(m,`<div class="card"><h3>Swipe direction</h3><div class="small">For manual pages and answer cards.</div><div class="seg" style="margin-top:10px"><button data-d="h" class="${SET.dir!=="v"?"on":""}">◀ ▶ Left / right</button><button data-d="v" class="${SET.dir==="v"?"on":""}">▲ ▼ Up / down</button></div></div>
+  <div class="card small">Pages always fit the screen width. Pinch to zoom; when zoomed in, drag to move around the page.</div>`);
+  m.querySelectorAll(".seg button").forEach(b=>b.onclick=async()=>{SET.dir=b.dataset.d; await put("kv","settings",SET); show(CUR);}); }
+
 /* ================= packs ================= */
 function vPacks(m){
   screen(m,`<div class="card"><h3>Load data packs</h3><div class="drop">Choose the <b>FD-ME-*.zip</b> files (select several at once).<br><br><input type="file" id="file" accept=".zip" multiple></div>
@@ -801,12 +884,25 @@ async function loadPacks(files){
 /* ================= wiring ================= */
 document.getElementById("go").onclick=()=>ask(document.getElementById("q").value);
 document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")ask(e.target.value)});
-document.getElementById("bn").onclick=e=>{const b=e.target.closest("button"); if(!b) return; if(b.dataset.v==="home"){ if(CUR.view!=="home") go("home"); } else go(b.dataset.v);};
+document.getElementById("bn").onclick=e=>{const b=e.target.closest("button"); if(!b) return; MODE=b.dataset.m; document.querySelectorAll("#bn button").forEach(x=>x.classList.toggle("on",x.dataset.m===MODE));
+  if(MODE==="online"&&CUR.view==="ask"&&CUR.params.q){ askOnline(CUR.params.q); return; }
+  if(CUR.view==="home") show(CUR); else toast(MODE==="online"?"Data online: next question goes online with the manual extracts":"Data from Source: answers from your manuals");};
+document.getElementById("hm").onclick=()=>openMenu();
+document.getElementById("q").placeholder="Ask a follow-up…";
 document.getElementById("hb").onclick=()=>history.back();
 document.getElementById("vx").onclick=()=>history.back();
 document.getElementById("vprev").onclick=()=>step(-1); document.getElementById("vnext").onclick=()=>step(1);
 document.getElementById("vzi").onclick=()=>{VIEW.z=Math.min(5,VIEW.z*1.35);applyZoom()}; document.getElementById("vzo").onclick=()=>{VIEW.z=Math.max(.5,VIEW.z/1.35);applyZoom()};
 document.getElementById("vtx").onclick=()=>{VIEW.txt=!VIEW.txt; document.getElementById("vimg").classList.toggle("hidden",VIEW.txt); document.getElementById("vtext").classList.toggle("hidden",!VIEW.txt)};
+(function(){ const vp=document.getElementById("vp"); vp.style.touchAction="pan-x pan-y"; let sx=0,sy=0,t0=0,pd=0,z0=1,pinch=false;
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  vp.addEventListener("touchstart",e=>{ if(e.touches.length===2){pinch=true;pd=dist(e.touches);z0=VIEW.z;} else {pinch=false;sx=e.touches[0].clientX;sy=e.touches[0].clientY;t0=Date.now();} },{passive:true});
+  vp.addEventListener("touchmove",e=>{ if(pinch&&e.touches.length===2){ VIEW.z=Math.max(1,Math.min(5,z0*dist(e.touches)/pd)); applyZoom(); } },{passive:true});
+  vp.addEventListener("touchend",e=>{ if(pinch){ if(e.touches.length===0) pinch=false; return; } const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy; if(Date.now()-t0>700) return;
+    const fit=VIEW.z<=1.05;
+    if(SET.dir!=="v"){ if(fit&&Math.abs(dx)>60&&Math.abs(dy)<60) step(dx<0?1:-1); }
+    else { const top=vp.scrollTop<=2, bot=vp.scrollTop+vp.clientHeight>=vp.scrollHeight-2; if(Math.abs(dy)>70&&Math.abs(dx)<60){ if(dy<0&&bot) step(1); else if(dy>0&&top) step(-1); } } },{passive:true});
+})();
 let SWMSG="";
 if(location.protocol.startsWith("http")&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(()=>{SWMSG="Offline mode: ready."}).catch(()=>{SWMSG="";});}
 (async()=>{ DB=await idb(); await loadAll(); history.replaceState({view:"home",params:{}},""); show({view:"home",params:{}}); })();

@@ -154,6 +154,8 @@ select.f option{background:#0a1322}
 .carnav i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .2s}.carnav i.on{background:var(--gold);width:18px;border-radius:4px}
 .cnt{font-size:12px;color:var(--mute);text-align:center;margin-bottom:8px}
 .seg{display:flex;background:rgba(255,255,255,.05);border-radius:12px;padding:4px;gap:4px}.seg button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:650;color:var(--mute)}.seg button.on{background:var(--goldsoft);color:var(--gold)}
+.credit{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:var(--dim);letter-spacing:.5px}.credit b{color:var(--gold);font-weight:700}
+#sheet .credit{margin:6px 10px 6px;font-size:11px}
 ul,ol{padding-left:20px;margin:6px 0}li{margin:3px 0}
 hr{border:0;border-top:1px solid var(--line)}
 </style>
@@ -176,11 +178,11 @@ hr{border:0;border-top:1px solid var(--line)}
 </nav>
 <div id="sheet" class="hidden"><div class="sbg" onclick="closeMenu()"></div><div class="sbox">
   <div class="sh">Menu</div>
+  <button onclick="menuGo('packs')"><span style="background:linear-gradient(145deg,#ffd98a,var(--gold) 45%,var(--gold2));color:#1a1204">⇩</span>Load data packs</button>
   <button onclick="menuGo('jobs')"><span style="background:#0f766e">⚓</span>Dry dock jobs</button>
   <button onclick="menuGo('alarms')"><span style="background:var(--al)">⚠</span>Alarms</button>
   <button onclick="menuGo('values')"><span style="background:var(--mm)">⟳</span>Torques & clearances</button>
   <button onclick="menuGo('library')"><span style="background:var(--fd)">▤</span>Library – all manuals</button>
-  <button onclick="menuGo('packs')"><span style="background:#475569">⇩</span>Data packs</button>
   <button onclick="menuGo('settings')"><span style="background:var(--gold2)">⚙</span>Settings</button>
 </div></div>
 <div id="viewer">
@@ -473,7 +475,7 @@ function intent(q){ const n=prep(q);
   if(INTENT_RX.torque.test(n)) return "torque";
   if(INTENT_RX.prec.test(n)) return "prec";
   const tg=n.match(INTENT_RX.tag); if(INTENT_RX.alarm.test(n)||(tg&&KB&&KB.alarms.some(a=>a.tag.toLowerCase()===tg[1]+tg[2]))) return "alarm";
-  if(/\b(low|high|fail|failed|failure|abnormal|too high|too low)\b/.test(n)&&KB){ const tt=topicTokens(q).filter(t=>!/^(low|high|fail|failed|failure|abnormal|too)$/.test(t)); if(tt.length&&KB.alarms.some(a=>tt.every(t=>a._n.includes(t)))) return "alarm"; }
+  if(/\b(low|high|fail|failed|failure|abnormal|too high|too low|no flow|no pressure|tripped|trips)\b/.test(n)&&KB){ const tt=topicTokens(q).filter(t=>!/^(low|high|fail|failed|failure|abnormal|too|tripped|trips)$/.test(t)); if(tt.length&&KB.alarms.some(a=>tt.every(t=>a._n.includes(t)))) return "alarm"; }
   if(INTENT_RX.parts.test(n)) return "parts";
   if(DRAWRX.test(n)) return "draw";
   if(/\b(clearances?|wear limit|limits?|max\.?|min\.?|gap|play|deflection|pre-?tension|tension|pressure setting|setting value)\b/.test(n)&&tableHits(q).length) return "values";
@@ -516,7 +518,8 @@ function vHome(m){
   screen(m,`<div class="home"><div class="big">FD</div><h2>Front Duke · Main Engine</h2><div class="tl">${np?np.toLocaleString()+" pages from your ship's manuals · offline":"No manuals loaded yet"}</div>
    <div class="hsearch"><input id="hq" type="search" enterkeyhint="search" placeholder="${MODE==="online"?"Ask online…":"Ask about the main engine…"}" autocomplete="off"><button class="send" id="hgo" aria-label="Ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>
    <div class="mode">${MODE==="online"?"Data online: your question and the matching manual extracts are copied and the chat opens (needs internet).":"Data from Source: answers only from your loaded manuals, with the page shown."}</div>
-   ${np?"":`<div style="margin-top:18px"><button class="btn gold" onclick="go('packs')">Load data packs</button></div>`}</div>`);
+   ${np?"":`<div class="mode" style="margin-top:10px">No manuals loaded yet – open ☰ → Load data packs.</div>`}
+   <div class="credit">Conceptualized and Built by <b>CE Sethu</b></div></div>`);
   const hq=document.getElementById("hq"); document.getElementById("hgo").onclick=()=>ask(hq.value); hq.addEventListener("keydown",e=>{if(e.key==="Enter")ask(hq.value)});
 }
 
